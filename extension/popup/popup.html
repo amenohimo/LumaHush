@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div class="domain">
+        <img src="../icons/48.png" alt="" width="28" height="28">
+        <h1 id="site"></h1>
+      </div>
+      <p id="status" role="status" data-message="statusPending"></p>
+    </header>
+
+    <div class="settings">
+      <div class="site-choice">
+        <label for="site-mode" data-message="siteMode"></label>
+        <select id="site-mode" disabled>
+          <option value="auto" data-message="modeAuto"></option>
+          <option value="always" data-message="modeAlways"></option>
+          <option value="off" data-message="modeOff"></option>
+        </select>
+      </div>
+
+      <label class="checkbox">
+        <input id="enabled" type="checkbox" disabled>
+        <span data-message="enabled"></span>
+      </label>
+
+      <div class="adjustment">
+        <div class="range-label">
+          <label for="darkness" data-message="darkness"></label>
+          <span id="darkness-value" aria-hidden="true"></span>
+        </div>
+        <input id="darkness" type="range" min="0" max="2" step="1" disabled>
+      </div>
+      <div class="adjustment">
+        <div class="range-label">
+          <label for="image-brightness" data-message="imageBrightness"></label>
+          <span id="image-brightness-value" aria-hidden="true"></span>
+        </div>
+        <input id="image-brightness" type="range" min="70" max="100" step="1" disabled>
+      </div>
+      <p id="error" role="alert" data-message="statusError" hidden></p>
+    </div>
+  </main>
+  <script src="../src/settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

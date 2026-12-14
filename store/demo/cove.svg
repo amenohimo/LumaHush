@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="460" viewBox="0 0 640 460">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#358ad4"/><stop offset=".76" stop-color="#81dfea"/><stop offset="1" stop-color="#ffefb6"/>
+    </linearGradient>
+    <linearGradient id="sea" x2=".1" y2="1">
+      <stop stop-color="#1375a4"/><stop offset=".66" stop-color="#13c3bf"/><stop offset="1" stop-color="#a2ebc7"/>
+    </linearGradient>
+    <g id="boat">
+      <path fill="#11304a" d="M-51 3 48 2 33 16-35 15Z"/>
+      <path fill="#fff9da" d="M-3-121-7-6-56-6ZM3-102 6-6 44-8Z"/>
+      <path fill="#ed8152" d="m-50-20 40-40v17l-44 34Z"/>
+    </g>
+  </defs>
+  <path d="M0 0H640V255H0Z" fill="url(#sky)"/>
+  <circle cx="454" cy="95" r="48" fill="#fff8bf"/>
+  <path fill="#effffc" d="M0 102 90 92Q127 52 170 85 195 80 211 103L317 115H0ZM496 127Q539 71 572 113Q610 98 640 112V137H387Z"/>
+  <path fill="#4999ae" d="m0 125 138 62 58-22 130 60 97-30 37 10 180-73v124H0Z"/>
+  <path fill="url(#sea)" d="M0 243H640V460H0Z"/>
+  <path fill="#316d63" d="M0 34 43 15 159 60 196 127 221 144 225 190 283 222 298 247 67 274 0 241ZM640 125 568 159 541 202 490 229 533 254 640 268Z"/>
+  <path fill="#90b646" d="m0 34 43-19 116 45 37 67 25 17 4 46 58 32 15 25-81-23-29-72-18 34-37-88-70-46Z"/>
+  <path fill="#174655" d="M0 87 69 121 78 177 116 143 142 206 184 225 201 262 0 334ZM640 172 571 202 558 231 519 240 557 262 640 277Z"/>
+  <path fill="#7debd7" d="M65 277 305 251 285 260ZM561 290 627 297 451 288ZM134 320 251 315 219 323ZM207 405 327 399 282 406ZM372 370 560 361 494 371ZM209 345 288 341 245 348Z"/>
+  <path fill="#0b6587" d="M279 358 398 356 356 362 390 367 290 370 329 376 315 380 359 387 376 377 407 366Z"/>
+  <use href="#boat" transform="translate(344 333) scale(1.24)"/>
+  <path fill="#ffedc2" d="M0 366Q122 424 236 422T640 375V460H0Z"/>
+  <path fill="#f2fff0" d="M0 355Q122 414 236 414T640 363V376Q375 435 236 429T0 370Z"/>
+  <path fill="#083e42" d="M0 460V365L77 291 49 352 148 314 90 373 169 368 86 412 246 460ZM640 460V320L568 371 586 390 534 379 491 424 551 419 505 460Z"/>
+</svg>

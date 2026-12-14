@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>画像と動画</title>
+  <link rel="stylesheet" href="pages.css">
+  <script src="media.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>画像と動画</h1>
+    <p>どの表示方法でも、左上が赤、右上が緑、左下が青、右下が黄です。</p>
+    <div class="tiles">
+      <figure><img class="swatch" src="assets/swatches.png" alt="赤・緑・青・黄の色見本"><figcaption>img</figcaption></figure>
+      <figure><picture><img class="swatch" src="assets/swatches.png" alt="赤・緑・青・黄の色見本"></picture><figcaption>picture</figcaption></figure>
+      <figure><div class="swatch background" role="img" aria-label="赤・緑・青・黄の色見本"></div><figcaption>CSS の背景画像</figcaption></figure>
+      <figure><video class="swatch" src="assets/swatches.webm" controls loop playsinline preload="auto" aria-label="色見本の動画"></video><figcaption>video</figcaption></figure>
+      <figure><canvas class="swatch" width="160" height="96" aria-label="赤・緑・青・黄の色見本"></canvas><figcaption>canvas</figcaption></figure>
+      <figure><svg class="swatch" role="img" aria-label="赤・緑・青・黄の色見本"><image href="assets/swatches.png" width="160" height="96"/></svg><figcaption>SVG image</figcaption></figure>
+    </div>
+    <h2>文字・線画と写真の見分け</h2>
+    <p>文字と線画は暗い背景でも読める色になり、色付き SVG はページと同じ色変換を受けます。</p>
+    <div class="tiles">
+      <figure><img class="swatch" src="assets/wordmark.svg" alt="透明 SVG の黒い文字"><figcaption>透明 SVG の文字</figcaption></figure>
+      <figure><img class="swatch" src="assets/line-art.png" alt="透明 PNG の黒い折れ線"><figcaption>透明 PNG の線画</figcaption></figure>
+      <figure><img class="swatch" src="assets/color-icon.svg" alt="色付きの円を描いた SVG"><figcaption>色付き SVG</figcaption></figure>
+      <figure><svg class="swatch" role="img" aria-label="透明 SVG の黒い文字"><image href="assets/wordmark.svg" width="160" height="96"/></svg><figcaption>インライン SVG 内の SVG 画像</figcaption></figure>
+    </div>
+    <p><button id="toggle-background" type="button">背景画像を付ける</button></p>
+    <div id="dynamic-background" class="swatch" role="img" aria-label="切り替わる背景画像"></div>
+    <p><a href="index.html">試験ページ一覧</a></p>
+  </main>
+</body>
+</html>

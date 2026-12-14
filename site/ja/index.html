@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="LumaHush は、夜のブラウジングで明るいページだけを暗くします。暗いサイトは暗いまま。写真は本来の色のまま。">
+  <meta name="referrer" content="no-referrer">
+  <title>LumaHush – Chrome のための、自然なダークモード</title>
+  <link rel="alternate" hreflang="en" href="../index.html">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../site.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="index.html"><img src="../icon.svg" alt="" width="36" height="36">LumaHush</a>
+      <nav>
+        <button class="menu" hidden aria-label="特長 · プライバシー" aria-controls="links">
+          <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <div id="links">
+          <a href="#features">特長</a>
+          <span aria-hidden="true">·</span>
+          <a href="#privacy">プライバシー</a>
+          <span aria-hidden="true">·</span>
+        </div>
+        <a class="language" href="../index.html" hreflang="en" lang="en" aria-label="English"><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h12M8 2v3m3 0C10 11 7 14 2 16M5 8c1.2 2.8 3.2 5 6 6.5M12 21l4.8-12 4.8 12m-7.8-4h6"/></svg></a>
+        <!-- TODO: Replace #install with the store URL. Consider the official Chrome Web Store badge. -->
+        <a class="button outline" href="#install">Chrome に追加<svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap hero">
+      <div class="pitch">
+        <p class="eyebrow"><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.7 14.2A9 9 0 0 1 9.8 3.3a9 9 0 1 0 10.9 10.9Z"/><path d="M17 2v6m-3-3h6M21 9v2m-1-1h2"/></svg>Chrome のための、自然なダークモード</p>
+        <h1>眩しさを抑え、<span>色彩はそのままに。</span></h1>
+        <p class="lead">LumaHush は、夜のブラウジングで<span>明るいページだけを暗くします。</span><span>暗いサイトは暗いまま。写真は本来の色のまま。</span></p>
+        <div class="actions">
+          <!-- TODO: Replace #install with the store URL. Consider the official Chrome Web Store badge. -->
+          <a class="button primary" href="#install"><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16" stroke-width="2.2"/></svg>Chrome に追加（無料）</a>
+          <a class="more" href="#how">しくみを見る<svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a>
+        </div>
+        <p class="note">Chrome・Brave・Edge に対応 · データ収集なし</p>
+      </div>
+
+      <div class="stage">
+        <div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="browser">
+          <div class="bar" aria-hidden="true"><i></i><span><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><b></b></div>
+          <div class="reveal">
+            <div class="paper dark">
+              <div class="masthead"><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 14.2A9.3 9.3 0 0 1 9.8 3a9.3 9.3 0 1 0 11.2 11.2Z"/></svg></div>
+              <div class="landscape"></div>
+              <div class="lines"><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="paper light">
+              <div class="masthead"><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></div>
+              <div class="landscape"></div>
+              <div class="lines"><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="divider"><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 7-5 5 5 5m6-10 5 5-5 5"/></svg></div>
+            <input hidden type="range" min="0" max="100" value="42" dir="ltr"
+                   aria-label="LumaHush なし / LumaHush あり" aria-describedby="comparison-note">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features" id="features">
+      <div class="wrap">
+        <div class="intro">
+          <h2>単純な反転では、かえって眩しくなる。</h2>
+          <p>よくあるダークモードは、すべての色をただ反転します。暗いサイトは真っ白になり、写真はネガのようになり、人の顔は青くなります。LumaHush は、それを防ぐために作りました。</p>
+        </div>
+        <div class="grid">
+          <article>
+            <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.6"/><path fill="currentColor" stroke="none" d="M12 5.4a6.6 6.6 0 0 0 0 13.2Z"/><path d="M12 1v1.2m0 19.6V23M1 12h1.2m19.6 0H23M4.2 4.2l1 1m13.6 13.6 1 1M4.2 19.8l1-1m13.6-13.6 1-1"/></svg>
+            <h3>明るいページだけを暗く</h3>
+            <p>ページごとに明るさを確かめます。元からダークテーマのサイトには手を加えません。</p>
+          </article>
+          <article>
+            <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="17" rx="3"/><circle cx="8" cy="9" r="1.6"/><path d="m3 17 3-3a2 2 0 0 1 2.9 0l.9.9m-2.2 2.2 6.9-7a2 2 0 0 1 2.8 0l4.2 4.2"/></svg>
+            <h3>写真も動画も本来の色</h3>
+            <p>画像・動画・キャンバスは反転しません。夜に白い写真がまぶしくないよう、明るさだけ少し抑えます。</p>
+          </article>
+          <article>
+            <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="m14 2-2 8h8L10 22l2-8H4Z"/></svg>
+            <h3>白いチラつきを防ぐ</h3>
+            <p>読み込みの最初から暗く表示し、サイトごとの結果を覚えておきます。</p>
+          </article>
+          <article>
+            <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10a8.3 8.3 0 0 0-14.3-3.6L3 9m0-5v5h5m-4 5a8.3 8.3 0 0 0 14.3 3.6L21 15m0 5v-5h-5"/></svg>
+            <h3>設定はどのパソコンでも</h3>
+            <p>Chrome の同期で保存されるので、別のパソコンでも同じように使えます。</p>
+          </article>
+          <article>
+            <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7h4m6 0h10M2 17h10m6 0h4"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>
+            <h3>サイトごとに選べる</h3>
+            <p>「自動」「常に暗く」「使わない」をサイトごとに。<kbd>Alt+Shift+D</kbd> で切り替えられます。</p>
+          </article>
+          <article>
+            <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2c2.4 1.8 5.3 3 8 3.3V11c0 5-3.8 9.1-8 11-4.2-1.9-8-6-8-11V5.3C6.7 5 9.6 3.8 12 2Z"/><path d="m8.5 11.8 2.4 2.5 4.8-5"/></svg>
+            <h3>プライバシーを守る設計</h3>
+            <p>追跡・解析・外部への通信はありません。データはブラウザの外に出ません。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap comparison">
+      <h2>同じページを、静かな光で。</h2>
+      <div class="pair">
+          <figure>
+            <figcaption><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>LumaHush なし</figcaption>
+            <div class="sample light" aria-hidden="true">
+              <div class="bar"><i></i></div>
+              <div class="hills"><i></i></div>
+              <div class="lines"><i></i><i></i><i></i><i></i></div>
+            </div>
+          </figure>
+          <figure>
+            <figcaption><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 14.2A9.3 9.3 0 0 1 9.8 3a9.3 9.3 0 1 0 11.2 11.2Z"/></svg>LumaHush あり</figcaption>
+            <div class="sample dark" aria-hidden="true">
+              <div class="bar"><i></i></div>
+              <div class="hills"><i></i></div>
+              <div class="lines"><i></i><i></i><i></i><i></i></div>
+            </div>
+          </figure>
+      </div>
+      <p id="comparison-note">暗いサイトはそのまま。写真は本来の色のまま。</p>
+    </section>
+
+    <section id="how" class="wrap steps">
+      <h2>3 つの静かなステップ</h2>
+      <ol>
+          <li>
+            <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M1.5 12s3.6-7 10.5-7 10.5 7 10.5 7-3.6 7-10.5 7S1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.4"/></svg>
+            <h3>見る</h3>
+            <p>ページを読み込み始めたとき、明るさを確かめます。</p>
+          </li>
+          <li>
+            <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 15h20M6 19h12M5 12a7 7 0 0 1 14 0"/></svg>
+            <h3>静める</h3>
+            <p>明るいページには、墨色のやわらかなテーマをかけます。暗いページはそのままです。</p>
+          </li>
+          <li>
+            <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7Zm10 10-10 5-10-5m20 5-10 5-10-5"/></svg>
+            <h3>保つ</h3>
+            <p>画像と動画は本来の色に戻して表示します。</p>
+          </li>
+      </ol>
+    </section>
+
+    <section id="privacy" class="wrap privacy">
+      <div class="seal" aria-hidden="true"><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2c2.4 1.8 5.3 3 8 3.3V11c0 5-3.8 9.1-8 11-4.2-1.9-8-6-8-11V5.3C6.7 5 9.6 3.8 12 2Z"/><path d="m8.5 11.8 2.4 2.5 4.8-5"/></svg></div>
+      <div>
+        <h2>ページの中身は、あなたのもの。</h2>
+        <p>LumaHush はブラウザの中だけで動きます。閲覧データを集めることも、保存することも、送ることもありません。保存するのはあなたの設定だけで、Chrome アカウントの同期で引き継がれます。</p>
+        <a class="more" href="../privacy.html#ja">プライバシーポリシーを読む<svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+      </div>
+    </section>
+
+    <section class="install" id="install">
+      <div class="wrap">
+        <h2>夜のウェブを、目にやさしく。</h2>
+        <!-- TODO: Replace #install with the store URL. Consider the official Chrome Web Store badge. -->
+        <a class="button primary" href="#install"><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16" stroke-width="2.2"/></svg>Chrome に追加</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap bottom">
+      <a class="brand" href="index.html"><img src="../icon.svg" alt="" width="36" height="36">LumaHush</a>
+      <span aria-hidden="true">·</span>
+      <a href="../privacy.html#ja">プライバシーポリシー</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/amenohimo/LumaHush">GitHub のソース<svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      <span aria-hidden="true">·</span>
+      <span>© 2026 LumaHush</span>
+    </div>
+  </footer>
+</body>
+</html>
