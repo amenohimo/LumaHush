@@ -1,0 +1,71 @@
+html:not([data-lumahush-state]) {
+  animation: lumahush-pending-background 1.5s step-end !important;
+}
+
+html:not([data-lumahush-state]) > body {
+  animation: lumahush-pending-body 1.5s step-end !important;
+}
+
+/* Release the temporary paint even if the content script never runs. */
+@keyframes lumahush-pending-background {
+  from { background-color: #1a1b1e; }
+}
+
+@keyframes lumahush-pending-body {
+  from { opacity: 0; }
+}
+
+html[data-lumahush-state="active"] {
+  filter: url("#lumahush-page-color-matrix") !important;
+}
+
+[data-lumahush-filters] {
+  position: fixed !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+
+html[data-lumahush-state="active"]:not(:has(> body)) {
+  background-color: white !important;
+  min-height: 100vh !important;
+}
+
+/* The img inside a picture carries the selected image. */
+html[data-lumahush-state="active"]
+  :is(img, video, canvas, embed, object, svg image, [data-lumahush-background]):not(
+    [data-lumahush-line-art], :is(video, canvas, embed, object, [data-lumahush-background]) *
+  ) {
+  filter: url("#lumahush-media-color-matrix") !important;
+}
+
+html[data-lumahush-state="active"]
+  iframe:not(:is(video, canvas, embed, object, [data-lumahush-background]) *) {
+  filter: url("#lumahush-frame-color-matrix") !important;
+}
+
+/* Restore the page transform on artwork inside a compensated background. */
+html[data-lumahush-state="active"] [data-lumahush-background]
+  :is([data-lumahush-line-art], svg):not(svg *) {
+  filter: url("#lumahush-page-color-matrix") !important;
+}
+
+html[data-lumahush-state="active"] [data-lumahush-background] svg image:not([data-lumahush-line-art]) {
+  filter: url("#lumahush-media-color-matrix") !important;
+}
+
+/* Fullscreen elements are promoted out of the root's filtered subtree. */
+html[data-lumahush-state="active"]:not(:fullscreen) :fullscreen {
+  filter: none !important;
+}
+
+html[data-lumahush-state="active"]:not(:fullscreen) :fullscreen
+  :is(img, video, canvas, embed, object, iframe, svg, svg image, [data-lumahush-background]) {
+  filter: none !important;
+}
+
+html[data-lumahush-state="active"]:not(:fullscreen) video:fullscreen,
+html[data-lumahush-state="active"]:not(:fullscreen) :fullscreen video {
+  filter: brightness(var(--lumahush-image-brightness, 0.9)) !important;
+}

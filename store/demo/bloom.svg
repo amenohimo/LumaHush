@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="460" viewBox="0 0 520 460">
+  <defs>
+    <linearGradient id="leaves" x2=".7" y2="1">
+      <stop stop-color="#184c43"/><stop offset=".54" stop-color="#487246"/><stop offset="1" stop-color="#081f2b"/>
+    </linearGradient>
+    <linearGradient id="red" x2=".2" y2="1">
+      <stop stop-color="#ff9861"/><stop offset=".36" stop-color="#ff4828"/><stop offset=".79" stop-color="#dc1537"/><stop offset="1" stop-color="#581239"/>
+    </linearGradient>
+    <g id="petal">
+      <path fill="url(#red)" d="M0 10C-97 12-173-118-119-157Q-114-188-74-182Q-55-213-8-190Q24-213 49-187C170-214 147-11 0 10Z"/>
+      <path fill="#ffbf78" opacity=".37" d="M-3-12-95-164-36-88ZM4-28 11-171 23-159ZM36-55 84-142 87-124Z"/>
+    </g>
+  </defs>
+  <path fill="url(#leaves)" d="M0 0H520V460H0Z"/>
+  <path fill="#91bd49" d="M520 0Q385 5 363 149Q490 103 520 0M0 342Q64 449 195 421Q127 361 0 342"/>
+  <path fill="#133632" d="M0 0Q143 156 231 106T520 330L507 0Q304 97 181 38ZM520 328Q337 322 306 460H467Z"/>
+  <g transform="translate(250 221) rotate(16)">
+    <use href="#petal" transform="rotate(135)"/><use href="#petal" transform="rotate(-88)"/>
+    <use href="#petal" transform="rotate(49)"/><use href="#petal" transform="rotate(-18)"/>
+    <use href="#petal" transform="rotate(204) scale(.79 .83)"/><use href="#petal" transform="rotate(99) scale(.74 .7)"/>
+    <circle r="55" fill="#420f25"/><circle r="47" fill="none" stroke="#fed45d" stroke-width="22" stroke-dasharray="5 7"/>
+    <circle r="29" fill="#ffaf1f"/><circle r="20" fill="none" stroke="#fee675" stroke-width="9" stroke-dasharray="3 6"/>
+  </g>
+</svg>
