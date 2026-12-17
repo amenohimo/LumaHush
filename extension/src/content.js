@@ -9,7 +9,7 @@
       }).observe(document, { childList: true });
       return;
     }
-    if (root.localName === 'html') initialize(root);
+    if (root.localName === 'html' && document.contentType !== 'application/pdf') initialize(root);
   } catch {
     document.documentElement?.setAttribute('data-lumahush-state', 'disabled');
   }
@@ -59,7 +59,7 @@
 
   function reportState() {
     if (!topFrame) return;
-    chrome.runtime.sendMessage({ type: 'lumahush-state', state }).catch(() => {});
+    chrome.runtime.sendMessage({ type: 'lumahush-state', state, off: settings?.enabled === false || settings?.mode === 'off' }).catch(() => {});
   }
 
   function setState(next) {
@@ -329,6 +329,42 @@
     if (walker || dirty.size) idle = requestIdleCallback(scanBackgrounds, { timeout: 250 });
   }
 
+  let notice;
+  function showNotice(key) {
+    // A manual popover renders in the top layer, outside the root color filter.
+    notice?.remove();
+    const host = document.createElement('div');
+    host.popover = 'manual';
+    const shadow = host.attachShadow({ mode: 'closed' });
+    const style = document.createElement('style');
+    style.textContent = `:host {
+      all: initial !important;
+      position: fixed !important;
+      inset: 16px 16px auto auto !important;
+      pointer-events: none !important;
+    }
+    div {
+      max-width: min(320px, 75vw);
+      padding: 10px 14px;
+      border: 1px solid #697480;
+      border-radius: 12px;
+      background: #1d2128;
+      color: #eff1f2;
+      font: 14px/1.5 system-ui, "Yu Gothic UI", Meiryo, sans-serif;
+    }`;
+    const box = document.createElement('div');
+    box.setAttribute('role', 'status');
+    box.textContent = chrome.i18n.getMessage(key);
+    if (key === 'noticeAuto' && state === 'native') {
+      box.append(document.createElement('br'), chrome.i18n.getMessage('noticeNative'));
+    }
+    shadow.append(style, box);
+    root.append(host);
+    host.showPopover();
+    notice = host;
+    setTimeout(() => host.remove(), 2000);
+  }
+
   async function loadSettings() {
     const request = ++requestedSettings;
     const values = await chrome.storage.sync.get(storageKeys);
@@ -338,7 +374,7 @@
     brightnessStyle.replaceSync(`html[data-lumahush-state="active"] {
       --lumahush-image-brightness: ${settings.imageBrightness / 100};
     }`);
-    if (!settings.enabled || settings.mode === 'off') setState('disabled');
+    if (ready || !settings.enabled || settings.mode === 'off') updateSafely();
     else scheduleUpdate();
   }
 
@@ -421,6 +457,12 @@
   if (topFrame) {
     chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       if (message.type === 'lumahush-status') sendResponse({ hostname, state });
+      if (message.type === 'lumahush-notice') {
+        loadSettings().then(() => {
+          updateSafely();
+          showNotice(message.key);
+        }).catch(() => {});
+      }
     });
   }
 
