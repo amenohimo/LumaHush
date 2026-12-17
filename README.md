@@ -1,6 +1,6 @@
 # LumaHush – Smart Dark Mode
 
-**Less glare. True colors.** / 眩しさを抑え、色彩はそのままに。
+**Less glare. True colors.** / 眩しさを抑え　色彩はそのままに
 
 LumaHush is a Chrome extension that darkens bright web pages for late-night browsing, leaves sites that are already dark untouched, and keeps photos and videos in their true colors.
 
@@ -44,3 +44,7 @@ See [docs/PRIVACY.md](docs/PRIVACY.md) / [site/privacy.html](site/privacy.html).
 ## Known issues
 
 See [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
+
+## License
+
+[MIT](LICENSE)
