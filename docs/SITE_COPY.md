@@ -27,7 +27,7 @@
 2. **Photos and videos keep their colors** — Images, video, and canvases are never inverted. They are just dimmed a little, so a white photo won't glare at night.
 3. **No white flash** — Pages go dark from the first moment of loading, and LumaHush remembers each site for next time.
 4. **Your settings follow you** — Saved with Chrome sync, so every computer you use feels the same.
-5. **Per-site control** — Auto, Always dark, or Off for any site. Toggle with Alt+Shift+L.
+5. **Per-site control** — Auto, Always dark, or Off for any site. Press Alt+Shift+L to turn LumaHush off for this site. Press again to return to Automatic. Choose “Change” in the popup to assign a shortcut for turning LumaHush on or off everywhere.
 6. **Private by design** — No tracking, no analytics, no network requests. Nothing leaves your browser.
 
 ### Before / after（比較の図）
@@ -78,7 +78,7 @@
 2. **写真も動画も本来の色** — 画像・動画・キャンバスは反転しません。夜に白い写真がまぶしくないよう、明るさだけ少し抑えます。
 3. **白いチラつきを防ぐ** — 読み込みの最初から暗く表示し、サイトごとの結果を覚えておきます。
 4. **設定はどのパソコンでも** — Chrome の同期で保存されるので、別のパソコンでも同じように使えます。
-5. **サイトごとに選べる** — 「自動」「常に暗く」「使わない」をサイトごとに。Alt+Shift+L で切り替えられます。
+5. **サイトごとに選べる** — 「自動」「常に暗くする」「使わない」をサイトごとに。Alt+Shift+L で今のサイトを「使わない」にし、もう一度押すと「自動」に戻せます。全体の ON/OFF は、ポップアップの「変更」から自分でキーを割り当てられます。
 6. **プライバシーを守る設計** — 追跡・解析・外部への通信はありません。データはブラウザの外に出ません。
 
 ### 比較
