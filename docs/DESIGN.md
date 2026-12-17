@@ -1,6 +1,6 @@
 # LumaHush のデザイン
 
-**Less glare. True colors.** ／ **眩しさを抑え、色彩はそのままに。**
+**Less glare. True colors.** ／ **眩しさを抑え　色彩はそのままに**
 
 ## 何を見せるか
 

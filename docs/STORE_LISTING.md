@@ -61,7 +61,7 @@ LumaHush displays bright web pages with a dark color scheme to reduce glare, whi
 
 **説明:**
 
-眩しさを抑え、色彩はそのままに。
+眩しさを抑え　色彩はそのままに
 
 夜中に真っ白なページが表示されると、目にこたえます。LumaHush は、明るいサイトを静かに暗くします。単純な色の反転で起きる困りごとは起こしません。
 
