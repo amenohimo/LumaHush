@@ -72,6 +72,8 @@
       media.refreshTree(document.body);
     } else {
       media.pause();
+      surfaces.length = 0;
+      band = undefined;
       if (idle) cancelIdleCallback(idle);
       idle = 0;
       walker = undefined;
@@ -222,14 +224,70 @@
     if (!state) setState('native');
   }
 
+  const surfaceMark = 'data-lumahush-surface';
+  const candidates = new WeakSet();
+  const surfaces = [];
+  let band;
+
+  function enclosingBand(element) {
+    let result;
+    for (let node = element; node && node !== root; node = node.parentElement) {
+      if (candidates.has(node)) result = node;
+    }
+    return result;
+  }
+
+  // Recheck the enclosing band when a fixed descendant appears or disappears.
   function queueBackgrounds(element) {
     if (state !== 'active' || !element?.isConnected) return;
     if (element === document.body) {
       walker = undefined;
       dirty.clear();
     }
+    if (dirty.has(body)) return;
+    element = enclosingBand(element) ?? element;
     dirty.add(element);
     if (!idle) idle = requestIdleCallback(scanBackgrounds, { timeout: 250 });
+  }
+
+  function inspectSurface(element) {
+    const parent = surfaces.at(-1);
+    const style = getComputedStyle(element);
+    if (parent && style.position === 'fixed') {
+      band.fixed = true;
+    }
+    if (element === body || element.matches(nativeMedia)) return;
+    const width = element.offsetWidth;
+    const height = element.offsetHeight;
+    const background = width >= 48 && height >= 48 && /\burl\(/i.test(style.backgroundImage);
+    element.toggleAttribute(backgroundMark, background);
+    candidates.delete(element);
+    // Read the site's own filter, even on a previously compensated element.
+    element.removeAttribute(surfaceMark);
+    if (!parent && (width < innerWidth / 2 || height < 24)) return;
+    if (!width || !height || band?.fixed || background || style.opacity !== '1'
+        || style.backgroundImage !== 'none' || style.filter !== 'none'
+        || element.closest('[data-lumahush-background]')) return;
+    const kind = LumaHushDetect.surface(readColor(style.backgroundColor),
+      width, height, innerWidth, parent?.kind === 'dark');
+    if (!kind) return;
+    if (!parent) {
+      candidates.add(element);
+      band = { fixed: false, changes: [] };
+    }
+    const entry = { element, kind };
+    surfaces.push(entry);
+    band.changes.push(entry);
+  }
+
+  // Commit nested changes only after every descendant has been checked.
+  function finishSurfaces(next) {
+    while (surfaces.length && !surfaces.at(-1).element.contains(next)) surfaces.pop();
+    if (surfaces.length || !band) return;
+    if (!band.fixed) {
+      for (const { element, kind } of band.changes) element.setAttribute(surfaceMark, kind);
+    }
+    band = undefined;
   }
 
   function scanBackgrounds(deadline) {
@@ -240,15 +298,15 @@
         if (!start) break;
         dirty.delete(start);
         if (!start.isConnected) continue;
+        surfaces.length = 0;
+        band = undefined;
         walker = document.createTreeWalker(start, NodeFilter.SHOW_ELEMENT);
       }
       const element = walker.currentNode;
-      if (element.isConnected && element !== document.body && !element.matches(nativeMedia)) {
-        const large = element.clientWidth >= 48 && element.clientHeight >= 48;
-        element.toggleAttribute(backgroundMark, large
-          && /\burl\(/i.test(getComputedStyle(element).backgroundImage));
-      }
-      if (!element.isConnected || !walker.nextNode()) walker = undefined;
+      if (element.isConnected) inspectSurface(element);
+      const next = element.isConnected ? walker.nextNode() : null;
+      finishSurfaces(next);
+      if (!next) walker = undefined;
     }
     if (walker || dirty.size) idle = requestIdleCallback(scanBackgrounds, { timeout: 250 });
   }
@@ -291,6 +349,9 @@
           });
         }
         if (!ready && detectedDark === undefined && body?.contains(record.target)) scheduleUpdate();
+        if (state === 'active' && record.removedNodes.length) {
+          queueBackgrounds(enclosingBand(record.target));
+        }
         for (const node of record.removedNodes) {
           if (sampled.has(node)) scheduleUpdate();
         }

@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { parseColor, luminance, isDark, smallBackdrop } = require('../extension/src/detect.js');
+const { parseColor, luminance, isDark, smallBackdrop, surface } = require('../extension/src/detect.js');
 
 test('computed sRGB colors, alpha and hex', () => {
   assert.deepEqual(parseColor('rgb(255, 0, 0)'), [1, 0, 0, 1]);
@@ -51,4 +51,18 @@ test('only the visible portion counts toward the 12% media backdrop threshold', 
   assert.equal(smallBackdrop({ ...box, right: 39 }, 100, 100), true);
   assert.equal(smallBackdrop({ ...box, left: -30, right: 10 }, 100, 100), true);
   assert.equal(smallBackdrop({ ...box, top: 80, bottom: 110 }, 100, 100), true);
+});
+
+test('opaque dark bands and nested white controls require different sizes', () => {
+  const band = (css, width = 500, height = 24, dark = false) =>
+    surface(parseColor(css), width, height, 1000, dark);
+  assert.equal(band('#333'), 'dark');
+  assert.equal(band('#000', 499), null);
+  assert.equal(band('#000', 500, 23), null);
+  assert.equal(band('#000e'), null);
+  assert.equal(band('#888'), null);
+  assert.equal(band('#fff'), null);
+  assert.equal(band('#fafafa', 80, 20, true), 'light');
+  assert.equal(band('#333', 800, 50, true), null);
+  assert.equal(band('#fffa', 80, 20, true), null);
 });

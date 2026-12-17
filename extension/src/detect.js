@@ -58,7 +58,13 @@ const LumaHushDetect = (() => {
     return visibleWidth * visibleHeight < width * height * 0.12;
   }
 
-  return { parseColor, luminance, isDark, smallBackdrop };
+  function surface(color, width, height, viewport, insideDark) {
+    if (color?.[3] !== 1) return null;
+    if (insideDark) return luminance(color) >= 0.7 ? 'light' : null;
+    return width >= viewport / 2 && height >= 24 && luminance(color) <= 0.08 ? 'dark' : null;
+  }
+
+  return { parseColor, luminance, isDark, smallBackdrop, surface };
 })();
 
 if (typeof module !== 'undefined') module.exports = LumaHushDetect;

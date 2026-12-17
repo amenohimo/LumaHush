@@ -32,27 +32,42 @@ html[data-lumahush-state="active"]:not(:has(> body)) {
   min-height: 100vh !important;
 }
 
+/* Transparent wrappers inherit the nearest surface's media rules. */
+html[data-lumahush-state="active"] [data-lumahush-surface="dark"] {
+  filter: url("#lumahush-frame-color-matrix") !important;
+  --lumahush-media: brightness(var(--lumahush-image-brightness, 0.9));
+  --lumahush-frame: none;
+  --lumahush-art: none;
+}
+
+html[data-lumahush-state="active"] [data-lumahush-surface="light"] {
+  filter: url("#lumahush-page-color-matrix") !important;
+  --lumahush-media: initial;
+  --lumahush-frame: initial;
+  --lumahush-art: initial;
+}
+
 /* The img inside a picture carries the selected image. */
 html[data-lumahush-state="active"]
   :is(img, video, canvas, embed, object, svg image, [data-lumahush-background]):not(
     [data-lumahush-line-art], :is(video, canvas, embed, object, [data-lumahush-background]) *
   ) {
-  filter: url("#lumahush-media-color-matrix") !important;
+  filter: var(--lumahush-media, url("#lumahush-media-color-matrix")) !important;
 }
 
 html[data-lumahush-state="active"]
   iframe:not(:is(video, canvas, embed, object, [data-lumahush-background]) *) {
-  filter: url("#lumahush-frame-color-matrix") !important;
+  filter: var(--lumahush-frame, url("#lumahush-frame-color-matrix")) !important;
 }
 
 /* Restore the page transform on artwork inside a compensated background. */
 html[data-lumahush-state="active"] [data-lumahush-background]
   :is([data-lumahush-line-art], svg):not(svg *) {
-  filter: url("#lumahush-page-color-matrix") !important;
+  filter: var(--lumahush-art, url("#lumahush-page-color-matrix")) !important;
 }
 
 html[data-lumahush-state="active"] [data-lumahush-background] svg image:not([data-lumahush-line-art]) {
-  filter: url("#lumahush-media-color-matrix") !important;
+  filter: var(--lumahush-media, url("#lumahush-media-color-matrix")) !important;
 }
 
 /* Fullscreen elements are promoted out of the root's filtered subtree. */
@@ -61,7 +76,7 @@ html[data-lumahush-state="active"]:not(:fullscreen) :fullscreen {
 }
 
 html[data-lumahush-state="active"]:not(:fullscreen) :fullscreen
-  :is(img, video, canvas, embed, object, iframe, svg, svg image, [data-lumahush-background]) {
+  :is(img, video, canvas, embed, object, iframe, svg, svg image, [data-lumahush-surface], [data-lumahush-background]) {
   filter: none !important;
 }
 
