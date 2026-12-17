@@ -68,9 +68,12 @@
     clearTimeout(startupTimeout);
     state = next;
     if (next === 'active') {
+      rescan = true;
       media.refreshTree(document.body);
     } else {
       media.pause();
+      surfaces.length = 0;
+      band = undefined;
       if (idle) cancelIdleCallback(idle);
       idle = 0;
       walker = undefined;
@@ -92,6 +95,24 @@
     return Array.from(context.getImageData(0, 0, 1, 1).data, value => value / 255);
   }
 
+  const points = [[0.5, 0.5], [0.3, 0.35], [0.7, 0.35], [0.3, 0.65], [0.7, 0.65]];
+  let sampled = new WeakSet();
+  let rescan = true;
+
+  function requestRescan() {
+    rescan = true;
+    scheduleUpdate();
+  }
+
+  function checkSample(element) {
+    if (!ready || frame || updateDelay || settings?.mode !== 'auto' || !settings.enabled) return;
+    if (sampled.has(element)) return scheduleUpdate();
+    if (!element.isConnected) return;
+    const rect = element.getBoundingClientRect();
+    if (points.some(([x, y]) => rect.left <= x * innerWidth && rect.right >= x * innerWidth
+        && rect.top <= y * innerHeight && rect.bottom >= y * innerHeight)) scheduleUpdate();
+  }
+
   function inspectTheme() {
     const style = getComputedStyle(root);
     root.toggleAttribute('data-lumahush-short-page', root.getBoundingClientRect().height < innerHeight);
@@ -109,14 +130,23 @@
     }
     if (darkCanvas && !rootColor?.[3]) rootColor = [0.07, 0.07, 0.07, 1];
 
-    const points = [[0.5, 0.5], [0.3, 0.35], [0.7, 0.35], [0.3, 0.65], [0.7, 0.65]];
+    sampled = new WeakSet();
     const samples = points.map(([x, y]) => {
+      let behindMedia = false;
       for (const element of document.elementsFromPoint(innerWidth * x, innerHeight * y)) {
         if (element === root || element === document.body) break;
+        for (let node = element; node && !sampled.has(node); node = node.parentElement) {
+          sampled.add(node);
+        }
+        behindMedia ||= element.matches(nativeMedia);
         const item = getComputedStyle(element);
         if (item.opacity !== '1') continue;
         const color = readColor(item.backgroundColor);
-        if (color?.[3] === 1) return color;
+        if (color?.[3] !== 1) continue;
+        if (behindMedia && LumaHushDetect.smallBackdrop(
+          element.getBoundingClientRect(), innerWidth, innerHeight
+        )) continue;
+        return color;
       }
       return null;
     });
@@ -151,7 +181,8 @@
       if (hadCanvasOverride) canvasStyle.disabled = false;
     }
     setState(settings.mode === 'always' || !detectedDark ? 'active' : 'native');
-    queueBackgrounds(body);
+    if (rescan) queueBackgrounds(body);
+    rescan = false;
   }
 
   function canInspectEarly() {
@@ -193,14 +224,88 @@
     if (!state) setState('native');
   }
 
+  const surfaceMark = 'data-lumahush-surface';
+  const candidates = new WeakSet();
+  const surfaces = [];
+  let band;
+
+  function enclosingBand(element) {
+    let result;
+    for (let node = element; node && node !== root; node = node.parentElement) {
+      if (candidates.has(node)) result = node;
+    }
+    return result;
+  }
+
+  // A header can be near the end of the DOM. Give short bands at the top
+  // an earlier idle slice, without starting a second whole-document walk.
+  function prioritizeHeader() {
+    for (const x of [0.25, 0.75]) {
+      for (const node of document.elementsFromPoint(innerWidth * x, 12)) {
+        if (node === body || node === root) break;
+        if (node.offsetWidth < innerWidth / 2 || node.offsetHeight > innerHeight / 3) continue;
+        const color = readColor(getComputedStyle(node).backgroundColor);
+        if (LumaHushDetect.surface(color, node.offsetWidth, node.offsetHeight, innerWidth, false)) {
+          dirty.add(node);
+          break;
+        }
+      }
+    }
+  }
+
+  // Recheck the enclosing band when a fixed descendant appears or disappears.
   function queueBackgrounds(element) {
     if (state !== 'active' || !element?.isConnected) return;
     if (element === document.body) {
       walker = undefined;
       dirty.clear();
+      prioritizeHeader();
     }
+    if (dirty.has(body)) return;
+    element = enclosingBand(element) ?? element;
     dirty.add(element);
     if (!idle) idle = requestIdleCallback(scanBackgrounds, { timeout: 250 });
+  }
+
+  function inspectSurface(element) {
+    const parent = surfaces.at(-1);
+    if (parent && getComputedStyle(element).position === 'fixed') {
+      band.fixed = true;
+    }
+    if (element === body || element.matches(nativeMedia)) return;
+    const width = element.offsetWidth;
+    const height = element.offsetHeight;
+    const large = element.clientWidth >= 48 && element.clientHeight >= 48;
+    const style = getComputedStyle(element);
+    const background = large && /\burl\(/i.test(style.backgroundImage);
+    element.toggleAttribute(backgroundMark, background);
+    candidates.delete(element);
+    // Read the site's own filter, even on a previously compensated element.
+    element.removeAttribute(surfaceMark);
+    if (!parent && (width < innerWidth / 2 || height < 24)) return;
+    if (!width || !height || band?.fixed || background || style.opacity !== '1'
+        || style.backgroundImage !== 'none' || style.filter !== 'none'
+        || element.closest('[data-lumahush-background]')) return;
+    const kind = LumaHushDetect.surface(readColor(style.backgroundColor),
+      width, height, innerWidth, parent?.kind === 'dark');
+    if (!kind) return;
+    if (!parent) {
+      candidates.add(element);
+      band = { fixed: false, changes: [] };
+    }
+    const entry = { element, kind };
+    surfaces.push(entry);
+    band.changes.push(entry);
+  }
+
+  // Commit nested changes only after every descendant has been checked.
+  function finishSurfaces(next) {
+    while (surfaces.length && !surfaces.at(-1).element.contains(next)) surfaces.pop();
+    if (surfaces.length || !band) return;
+    if (!band.fixed) {
+      for (const { element, kind } of band.changes) element.setAttribute(surfaceMark, kind);
+    }
+    band = undefined;
   }
 
   function scanBackgrounds(deadline) {
@@ -211,15 +316,15 @@
         if (!start) break;
         dirty.delete(start);
         if (!start.isConnected) continue;
+        surfaces.length = 0;
+        band = undefined;
         walker = document.createTreeWalker(start, NodeFilter.SHOW_ELEMENT);
       }
       const element = walker.currentNode;
-      if (element.isConnected && element !== document.body && !element.matches(nativeMedia)) {
-        const large = element.clientWidth >= 48 && element.clientHeight >= 48;
-        element.toggleAttribute(backgroundMark, large
-          && /\burl\(/i.test(getComputedStyle(element).backgroundImage));
-      }
-      if (!element.isConnected || !walker.nextNode()) walker = undefined;
+      if (element.isConnected) inspectSurface(element);
+      const next = element.isConnected ? walker.nextNode() : null;
+      finishSurfaces(next);
+      if (!next) walker = undefined;
     }
     if (walker || dirty.size) idle = requestIdleCallback(scanBackgrounds, { timeout: 250 });
   }
@@ -240,7 +345,7 @@
   new MutationObserver(records => {
     if (document.body !== body) {
       body = document.body;
-      scheduleUpdate();
+      requestRescan();
     }
     for (const record of records) {
       if (record.type === 'attributes') {
@@ -249,8 +354,9 @@
         }
         if (record.attributeName !== 'class' && record.attributeName !== 'style') continue;
         if (record.target === root || record.target === body) {
-          scheduleUpdate();
+          requestRescan();
         } else {
+          checkSample(record.target);
           queueBackgrounds(record.target);
         }
       } else {
@@ -261,8 +367,15 @@
           });
         }
         if (!ready && detectedDark === undefined && body?.contains(record.target)) scheduleUpdate();
+        if (state === 'active' && record.removedNodes.length) {
+          queueBackgrounds(enclosingBand(record.target));
+        }
+        for (const node of record.removedNodes) {
+          if (sampled.has(node)) scheduleUpdate();
+        }
         for (const node of record.addedNodes) {
           if (node === filterSvg || node.nodeType !== Node.ELEMENT_NODE) continue;
+          checkSample(node);
           queueBackgrounds(node);
           if (state === 'active') media.refreshTree(node);
         }
@@ -281,9 +394,10 @@
     else revealPage();
   }, { once: true });
   document.addEventListener('load', event => {
+    if (event.target instanceof HTMLImageElement) checkSample(event.target);
     if (state === 'active') media.refresh(event.target);
     if (event.target instanceof HTMLLinkElement && event.target.relList.contains('stylesheet')) {
-      scheduleUpdate();
+      requestRescan();
     }
   }, true);
   document.addEventListener('error', event => {
@@ -293,8 +407,8 @@
     }
   }, true);
   window.addEventListener('pageshow', scheduleUpdate);
-  window.addEventListener('resize', scheduleUpdate);
-  scheme.addEventListener('change', scheduleUpdate);
+  window.addEventListener('resize', requestRescan);
+  scheme.addEventListener('change', requestRescan);
   new ResizeObserver(() => {
     if (state === 'active' && !root.hasAttribute('data-lumahush-short-page')
         && root.getBoundingClientRect().height < innerHeight) scheduleUpdate();

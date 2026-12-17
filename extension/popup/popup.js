@@ -12,6 +12,16 @@ const statusKeys = {
   disabled: 'statusDisabled',
 };
 let tabId;
+let unavailableKey = 'statusUnavailable';
+
+function isWebPage(url) {
+  if (!url) return false;
+  const { protocol, hostname, pathname } = new URL(url);
+  return ['http:', 'https:', 'file:'].includes(protocol)
+    && hostname !== 'chromewebstore.google.com'
+    && !(hostname === 'chrome.google.com' && /^\/webstore(?:\/|$)/.test(pathname))
+    && !/\.pdf$/i.test(pathname);
+}
 let hostname = '';
 let writes = Promise.resolve();
 let refreshVersion = 0;
@@ -22,6 +32,20 @@ document.title = message('extensionName');
 for (const element of document.querySelectorAll('[data-message]')) {
   element.textContent = message(element.dataset.message);
 }
+
+const shortcutEdit = document.querySelector('#shortcut-edit');
+chrome.commands.getAll().then(commands => {
+  const key = commands.find(command => command.name === 'toggle-site')?.shortcut;
+  document.querySelector('#shortcut-label').textContent = key
+    ? message('shortcut', key) : message('shortcutUnset');
+  shortcutEdit.textContent = message(key ? 'shortcutChange' : 'shortcutSet');
+  shortcutEdit.parentElement.hidden = false;
+}).catch(() => { error.hidden = false; });
+
+shortcutEdit.addEventListener('click', () => {
+  chrome.tabs.create({ url: 'chrome://extensions/shortcuts' })
+    .catch(() => { error.hidden = false; });
+});
 
 function showRange(input, text) {
   document.getElementById(`${input.id}-value`).textContent = text;
@@ -52,11 +76,11 @@ async function refresh(page) {
   enabled.disabled = darkness.disabled = imageBrightness.disabled = false;
   siteMode.disabled = !hostname;
   showRanges();
-  showStatus(page ?? await pageStatus());
+  showStatus(page === undefined ? await pageStatus() : page);
 }
 
 function showStatus(page) {
-  status.textContent = message(page ? statusKeys[page.state] ?? 'statusPending' : 'statusUnavailable');
+  status.textContent = message(page ? statusKeys[page.state] ?? 'statusPending' : unavailableKey);
 }
 
 function save(key, value) {
@@ -95,7 +119,12 @@ chrome.runtime.onMessage.addListener((payload, sender) => {
 (async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   tabId = tab?.id;
-  const page = await pageStatus();
+  let page = await pageStatus();
+  if (!page && tab?.status === 'loading') {
+    await new Promise(resolve => setTimeout(resolve, 350));
+    page = await pageStatus();
+  }
+  if (isWebPage(tab?.pendingUrl || tab?.url)) unavailableKey = 'statusReload';
   hostname = page?.hostname ?? '';
   site.textContent = hostname === 'file' ? message('localFiles') : hostname
     || (tab?.url ? new URL(tab.url).hostname : '') || message('extensionName');

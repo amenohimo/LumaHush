@@ -70,7 +70,7 @@ h1 { color: var(--muted); font-size: var(--small); font-weight: 550; }
 }
 
 .settings { padding: 0 20px var(--space-4); font-size: var(--small); font-weight: 550; }
-.site-choice, .checkbox, .range-label {
+.site-choice, .checkbox, .range-label, .shortcut:not([hidden]) {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -80,12 +80,12 @@ h1 { color: var(--muted); font-size: var(--small); font-weight: 550; }
   padding-block: var(--space-4);
   border-bottom: 1px solid var(--line);
 }
-input, select { margin: 0; font: inherit; }
+input, select, button { margin: 0; font: inherit; }
 input:enabled, select:enabled, .checkbox:has(:enabled) { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 :disabled { cursor: not-allowed; opacity: .6; }
-select {
-  width: 49%;
+select { width: 49%; }
+select, button {
   min-height: 38px;
   padding: var(--space-2);
   background: var(--raised);
@@ -94,7 +94,9 @@ select {
   border-radius: var(--radius-sm);
   font-weight: 500;
 }
-select:enabled:hover { border-color: var(--accent); }
+.shortcut { margin-top: var(--space-4); }
+.shortcut button { flex: none; cursor: pointer; }
+select:enabled:hover, button:hover { border-color: var(--accent); }
 
 .checkbox { flex-direction: row-reverse; }
 @media (forced-colors: none) {

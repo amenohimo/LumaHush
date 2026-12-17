@@ -52,7 +52,19 @@ const LumaHushDetect = (() => {
     return average < (darkHint ? 0.42 : 0.35);
   }
 
-  return { parseColor, luminance, isDark };
+  function smallBackdrop(rect, width, height) {
+    const visibleWidth = Math.max(0, Math.min(width, rect.right) - Math.max(0, rect.left));
+    const visibleHeight = Math.max(0, Math.min(height, rect.bottom) - Math.max(0, rect.top));
+    return visibleWidth * visibleHeight < width * height * 0.12;
+  }
+
+  function surface(color, width, height, viewport, insideDark) {
+    if (color?.[3] !== 1) return null;
+    if (insideDark) return luminance(color) >= 0.7 ? 'light' : null;
+    return width >= viewport / 2 && height >= 24 && luminance(color) <= 0.08 ? 'dark' : null;
+  }
+
+  return { parseColor, luminance, isDark, smallBackdrop, surface };
 })();
 
 if (typeof module !== 'undefined') module.exports = LumaHushDetect;

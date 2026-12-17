@@ -8,7 +8,7 @@ LumaHush is a Chrome extension that darkens bright web pages for late-night brow
 - Photos, videos and canvases keep their colors (line art and text images are darkened with the page).
 - No white flash while pages load.
 - Settings sync across your computers with Chrome sync.
-- Per-site mode: Auto / Always dark / Off. Toggle with `Alt+Shift+D`.
+- Per-site mode: Auto / Always dark / Off. Toggle with `Alt+Shift+L`.
 - No data collection, no network requests, no third-party libraries.
 
 Works with Chrome, Brave, Edge and other Chromium-based browsers (Chrome 120+).
@@ -25,6 +25,7 @@ No build step and no dependencies.
 2. Run the unit tests: `node --test tests/`
 3. Manual test pages are in `tests/pages/` (serve them over `http://`, e.g. any local static server).
 4. Build the store package: `node scripts/package.mjs` → `dist/lumahush-<version>.zip`
+5. Run `node store/tools/screenshots.mjs` on Windows with Brave installed to regenerate all eight English and Japanese images in `store/screenshots/`.
 
 ## Repository layout
 
