@@ -1,0 +1,382 @@
+<!doctype html>
+<html>
+<meta charset="utf-8">
+<title>LumaHush</title>
+<style>
+  :root {
+    --ink: #14171c;
+    --text: #eff1f2;
+    --muted: #aeb7c2;
+    --mint: #90e4c4;
+  }
+  * { box-sizing: border-box }
+  body {
+    margin: 0; overflow: hidden; width: 1920px; height: 1080px;
+    color: var(--text); text-align: center;
+    background: radial-gradient(ellipse 53% 100% at 50% 85%, #233c3d, transparent), var(--ink);
+    font: 600 36px/1 system-ui, "Yu Gothic UI", Meiryo, sans-serif;
+  }
+  section, .sky, #landscape, .page, .popup, .shot, .monitor img { position: absolute; inset: 0 }
+  img { display: block }
+  .brand {
+    position: absolute; top: 30px; width: 100%; display: flex; gap: 17px;
+    align-items: center; justify-content: center; letter-spacing: -.035em;
+  }
+  .brand img { width: 54px; height: 54px }
+  h1 {
+    position: absolute; top: 96px; width: 100%; margin: 0; white-space: pre;
+    font-size: 84px; line-height: 102px; font-weight: 600; letter-spacing: -.045em;
+  }
+  h1:lang(ja) { font-size: 76px; font-weight: 700; letter-spacing: -.025em }
+  em { font-style: normal; color: var(--mint) }
+
+  /* The same specimen and browser proportions as the listing, at 11/8 scale. */
+  .browser, .gallery {
+    overflow: hidden; border-radius: 26px; background: var(--ink);
+    box-shadow: 0 0 0 1.5px #424951, 0 26px 64px #0005;
+  }
+  .browser { position: absolute; left: 212px; top: 224px; width: 1496px; height: 801px }
+  .toolbar {
+    display: grid; place-items: center; height: 64px; background: #303640; color: #c3cbd2;
+    font-size: 20px; position: relative;
+  }
+  .toolbar i {
+    position: absolute; left: 30px; width: 14px; height: 14px; border-radius: 50%;
+    background: var(--muted); box-shadow: 24px 0 var(--muted), 48px 0 var(--muted);
+  }
+  .toolbar span { width: 660px; line-height: 40px; background: #222831; border-radius: 24px }
+  .toolbar img { position: absolute; right: 28px; width: 40px }
+  .page { top: 64px; overflow: hidden }
+  .shot { width: 100% }
+  .divider {
+    position: absolute; height: 100%; width: 3px; background: var(--text);
+    left: -1px; top: 0; box-shadow: 0 0 9px #0002;
+  }
+  .divider b {
+    position: absolute; top: 264px; left: -30px; width: 64px; height: 64px;
+    background: var(--text); border-radius: 50%; box-shadow: 0 6px 24px #0005;
+  }
+  .divider b::before, .divider b::after {
+    content: ""; position: absolute; top: 25px; left: 19px; width: 11px; height: 11px;
+    border: solid var(--ink); border-width: 0 0 3px 3px; transform: rotate(45deg);
+  }
+  .divider b::after { left: 31px; transform: rotate(225deg) }
+  .popup {
+    inset: 11px 18px auto auto; width: 496px; border-radius: 22px;
+    box-shadow: 0 0 0 1.5px #424951, 0 16px 56px #0007;
+  }
+  .pair { position: absolute; top: 235px; left: 112px; display: flex; gap: 52px }
+  .gallery { position: relative; width: 822px; height: 666px }
+  .label {
+    display: flex; justify-content: center; align-items: center; gap: 14px;
+    height: 76px; padding-bottom: 12px; letter-spacing: -.018em;
+  }
+  .label i {
+    width: 31px; height: 31px; border-radius: 50%; border: 3px solid currentColor;
+    background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  }
+  .correct .label { color: var(--mint) }
+  .correct i { background: none }
+  .correct i::after {
+    content: ""; display: block; margin: 5px 4px; width: 14px; height: 7px;
+    border: solid currentColor; border-width: 0 0 3px 3px; transform: rotate(-45deg);
+  }
+
+  #menu { position: absolute; inset: 0 }
+  #pointer, #click, #shortcut { position: absolute }
+  #pointer { filter: drop-shadow(0 3px 6px #0009) }
+  #click {
+    width: 80px; height: 80px; margin: -40px; border: 4px solid var(--mint);
+    border-radius: 50%; background: #90e4c42b;
+  }
+  #keys {
+    position: absolute; display: flex; gap: 16px; align-items: center; justify-content: center;
+    top: 295px; width: 100%; color: var(--text); text-shadow: 0 1px 6px #0009;
+  }
+  kbd {
+    background: #14171cf5; border-radius: 15px; padding: 15px 24px;
+    box-shadow: inset 0 0 0 2px #697480, 0 5px 0 #343b44, 0 8px 24px #0005;
+    font: inherit; color: var(--text); text-shadow: none;
+  }
+  #shortcut {
+    transform-origin: right center; border-radius: 16px;
+    outline: 2px solid var(--mint); outline-offset: 3px; box-shadow: 0 0 24px #90e4c422;
+  }
+
+  .monitor {
+    position: absolute; top: 294px; width: 744px; height: 520px; border: 2px solid #697480;
+    background: linear-gradient(125deg, #3a424b, #252a32 48%); border-radius: 34px;
+    box-shadow: 0 32px 72px #0005;
+  }
+  .monitor:first-of-type { left: 108px }
+  .monitor:last-of-type { right: 108px }
+  .display {
+    position: absolute; top: 18px; left: 18px; width: 704px; height: 456px;
+    background: var(--ink); overflow: hidden; border-radius: 16px; box-shadow: 0 0 0 2px #0f1216;
+  }
+  .monitor img { top: 25px; width: 704px }
+  .monitor::after {
+    content: ""; position: absolute; bottom: 17px; right: 35px; width: 8px;
+    height: 8px; background: var(--mint); border-radius: 50%; box-shadow: 0 0 8px #90e4c466;
+  }
+  .stand {
+    position: absolute; top: 518px; width: 156px; left: 292px; height: 94px;
+    background: linear-gradient(#222831, #444e59); border-inline: 2px solid #535d68;
+  }
+  .stand::after {
+    content: ""; position: absolute; top: 90px; width: 356px; left: -102px; height: 16px;
+    border-radius: 12px 12px 4px 4px; background: #59646f; box-shadow: 0 8px 16px #0004;
+  }
+  #sync { position: absolute; left: 908px; top: 502px; color: var(--mint) }
+  #end { background: var(--ink) }
+  #landscape {
+    width: 100%; top: 344px; transform-origin: 60% 42%;
+    mask-image: linear-gradient(transparent, #0002 12%, #000 37%);
+  }
+  #end .brand { top: 91px; gap: 32px; font-size: 106px }
+  #end .brand img { width: 130px; height: 130px }
+  #end h1 { top: 248px; font-size: 86px }
+  #end h1:lang(ja) { font-size: 74px }
+  #store {
+    position: absolute; left: 50%; top: 385px; translate: -50% 0; padding: 21px 38px 24px;
+    border-radius: 22px; font-size: 37px; line-height: 1.1; letter-spacing: -.012em;
+    background: var(--mint); color: var(--ink); font-weight: 650; white-space: pre;
+  }
+</style>
+<body>
+<svg class="sky" width="1920" height="1080" fill="#90e4c4">
+  <defs>
+    <path id="star" d="M0 -16 Q1 -1 16 0 Q1 1 0 16 Q-1 1 -16 0 Q-1 -1 0 -16"/>
+    <g id="stars">
+      <use href="#star" transform="translate(1690 160) scale(1.16)"/>
+      <use href="#star" transform="translate(1723 130) scale(.54)"/>
+      <use href="#star" transform="translate(229 142) scale(.47)"/>
+      <use href="#star" transform="translate(92 478) scale(.68)"/>
+      <use href="#star" transform="translate(1834 799) scale(.41)"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="#90e4c4" stroke-opacity=".085" stroke-width="1.5" transform="rotate(-13 960 680)">
+    <ellipse cx="960" cy="680" rx="1170" ry="498"/>
+    <ellipse cx="960" cy="724" rx="1164" ry="470"/>
+  </g>
+  <use href="#stars"/>
+</svg>
+<div class="brand" id="mark"><img data-src="icon">LumaHush</div>
+<section id="bright">
+  <h1></h1>
+  <div class="browser">
+    <div class="page">
+      <img class="shot" data-src="article">
+      <img class="shot" id="paper" data-src="light">
+      <div class="divider"><b></b></div>
+    </div>
+  </div>
+</section>
+<section id="night">
+  <h1></h1>
+  <div class="browser">
+    <div class="page">
+      <img class="shot" data-src="night">
+      <img class="popup" data-src="native">
+    </div>
+  </div>
+</section>
+<section id="photos">
+  <h1></h1>
+  <div class="pair">
+    <div>
+      <div class="label" id="inversion"><i></i></div>
+      <div class="gallery"><img class="shot" data-src="inverted"></div>
+    </div>
+    <div class="correct">
+      <div class="label"><i></i>LumaHush</div>
+      <div class="gallery">
+        <img class="shot" data-src="colors">
+        <img class="shot" id="original" data-src="original">
+      </div>
+    </div>
+  </div>
+</section>
+<section id="site">
+  <h1></h1>
+  <div class="browser">
+    <div class="page">
+      <img class="shot" data-src="article">
+      <img class="shot" id="disabled" data-src="disabled">
+      <img id="shortcut" data-src="shortcut">
+      <div id="menu">
+        <img class="popup" data-src="auto">
+        <img class="popup" id="off" data-src="off">
+        <div id="click"></div>
+        <svg id="pointer" width="36" height="46" viewBox="0 0 36 46">
+          <path d="M3 3v33l9-8 7 15 7-3-7-15 13-1Z" fill="#eff1f2" stroke="#14171c" stroke-width="2.5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div id="keys"><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd></div>
+    </div>
+  </div>
+</section>
+<section id="devices">
+  <h1></h1>
+  <div class="monitor" id="first"></div>
+  <div class="monitor" id="second"></div>
+  <svg id="sync" width="104" height="104" viewBox="0 0 104 104" fill="none" stroke="currentColor"
+       stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M89 41A39 39 0 0 0 19 31L12 42m0-25v25h25M15 63a39 39 0 0 0 70 10l7-11m0 25V62H67"/>
+  </svg>
+</section>
+<section id="end">
+  <img id="landscape" data-src="dusk">
+  <svg class="sky" width="1920" height="1080" fill="#90e4c4">
+    <use href="#stars"/>
+    <use href="#star" transform="translate(327 316) scale(.95)"/>
+    <use href="#star" transform="translate(361 291) scale(.4)"/>
+    <use href="#star" transform="translate(1560 353) scale(.44)"/>
+  </svg>
+  <div class="brand"><img data-src="icon">LumaHush</div>
+  <h1></h1>
+  <div id="store"></div>
+</section>
+<script>
+  const captions = {
+    en: [
+      ['Bright pages, ', 'quietly dimmed.'],
+      ['Dark sites ', 'stay as they are.'],
+      ['Photos keep their ', 'true colors.'],
+      ['One click ', 'per site.'],
+      ['Your settings ', 'follow you.'],
+      ['Less glare. ', 'True colors.'],
+    ],
+    ja: [
+      ['明るいページを　', '静かに暗く'],
+      ['暗いサイトは　', 'そのまま'],
+      ['写真は　', '本来の色のまま'],
+      ['サイトごとに　', 'ワンクリック'],
+      ['設定は　', 'どのパソコンでも同じ'],
+      ['眩しさを抑え　', '色彩はそのままに'],
+    ],
+  };
+
+  const $ = selector => document.querySelector(selector);
+  const tracks = [];
+  let ms;
+
+  // Seek paused Web Animations on a fixed clock. Capture speed never changes playback.
+  function tween(selector, start, end, keyframes, fill = 'both') {
+    const animation = $(selector).animate(keyframes, {
+      delay: start * ms, duration: (end - start) * ms, fill, easing: 'ease-in-out',
+    });
+    animation.pause();
+    tracks.push({ start, end, animation });
+  }
+  function show(selector, start, end, y = 0) {
+    tween(selector, start, end, { opacity: [0, 1], transform: [`translateY(${y}px)`, 'translateY(0)'] });
+  }
+  function hide(selector, start, end) {
+    tween(selector, start, end, { opacity: [1, 0] }, 'forwards');
+  }
+  function seek(frame) {
+    for (const { animation } of tracks) animation.currentTime = (frame + .001) * ms;
+  }
+
+  async function prepare(assets, fps) {
+    ms = 1000 / fps;
+    const { lang, target, notice } = assets;
+    document.documentElement.lang = lang;
+    document.querySelectorAll('h1').forEach((title, i) => {
+      const [lead, accent] = captions[lang][i];
+      const em = document.createElement('em');
+      em.textContent = accent;
+      title.append(lead, em);
+    });
+    $('#store').textContent = lang === 'ja' ? 'Chrome ウェブストアで無料' : 'Free on the Chrome Web Store';
+    $('#inversion').append(lang === 'ja' ? '単純な反転' : 'Simple inversion');
+    for (const browser of document.querySelectorAll('.browser')) {
+      const host = browser.closest('#night') ? 'night-atlas.test' : 'ridge-notes.test';
+      browser.insertAdjacentHTML('afterbegin',
+        `<div class="toolbar"><i></i><span>${host}</span><img data-src="icon"></div>`);
+    }
+    for (const monitor of document.querySelectorAll('.monitor')) {
+      monitor.innerHTML = `<div class="stand"></div><div class="display">
+        <img data-src="medium"><img data-src="deep"></div>`;
+    }
+    for (const img of document.images) img.src = assets[img.dataset.src];
+    await Promise.all([...document.images].map(img => img.decode()));
+    await document.fonts.ready;
+    for (const text of document.querySelectorAll('h1, #store, .label, .brand')) {
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const bounds = range.getBoundingClientRect();
+      if (bounds.left < 80 || bounds.right > 1840 || bounds.top < 14 || bounds.bottom > 1026) {
+        throw new Error('Text outside safe area: ' + text.textContent);
+      }
+    }
+
+    // Five, five, five, six, five and five seconds. The brand stays fixed across cuts.
+    for (const [selector, start, end] of [
+      ['#bright', 0, 150], ['#night', 150, 300], ['#photos', 300, 450],
+      ['#site', 450, 630], ['#devices', 630, 780], ['#end', 780, 930],
+    ]) {
+      if (start) show(selector, start, start + 8, selector === '#end' ? 0 : 12);
+      if (end < 930) hide(selector, end - 7, end);
+    }
+    hide('#mark', 772, 780);
+
+    // The same sunset on both sides of the moving edge.
+    tween('#paper', 23, 109, { clipPath: ['inset(0 0% 0 0)', 'inset(0 100% 0 0)'] });
+    tween('.divider', 23, 109, { transform: ['translateX(1496px)', 'translateX(0)'] });
+    tween('.divider', 22, 110, [
+      { opacity: 0 }, { opacity: 1, offset: .13 }, { opacity: 1, offset: .87 }, { opacity: 0 },
+    ]);
+    show('#night .popup', 179, 194, -16);
+    show('.correct', 310, 327, 14);
+    hide('#original', 339, 372);
+
+    // Put the click and the highlight on the measured, localized controls.
+    const menu = $('#menu');
+    const popup = $('#menu .popup');
+    for (const element of [$('#pointer'), $('#click')]) {
+      element.style.left = popup.offsetLeft + target.x * popup.clientWidth / 352 + 'px';
+      element.style.top = popup.offsetTop + target.y * popup.clientWidth / 352 + 'px';
+    }
+    const scale = menu.clientWidth / 1088;
+    Object.assign($('#shortcut').style, {
+      left: notice.x * scale + 'px', top: notice.y * scale + 'px',
+      width: notice.width * scale + 'px', height: notice.height * scale + 'px',
+    });
+    show('#menu', 457, 469, -14);
+    tween('#pointer', 475, 497, {
+      opacity: [0, 1, 1], transform: ['translate(-125px,85px)', 'translate(-55px,35px)', 'translate(0,0)'],
+    });
+    tween('#click', 497, 511, { opacity: [0, 1, 0], transform: ['scale(.25)', 'scale(.7)', 'scale(1.3)'] });
+    hide('#pointer', 502, 508);
+    show('#off', 504, 505);
+    hide('#menu [data-src="auto"]', 504, 505);
+    show('#disabled', 504, 513);
+    hide('#menu', 537, 546);
+    show('#keys', 544, 555, 12);
+    tween('#keys kbd:last-child', 556, 573, {
+      backgroundColor: ['#14171c', '#90e4c4', '#14171c'], color: ['#eff1f2', '#14171c', '#eff1f2'],
+      transform: ['translateY(0)', 'translateY(4px)', 'translateY(0)'],
+    });
+    hide('#disabled', 562, 569);
+    show('#shortcut', 564, 567);
+    tween('#shortcut', 567, 579, { transform: ['scale(1)', 'scale(1.34)'] });
+    hide('#keys', 604, 615);
+    hide('#shortcut', 619, 622);
+
+    show('#first [data-src="deep"]', 660, 665);
+    tween('#sync', 663, 709, { transform: ['rotate(0deg)', 'rotate(180deg)'] });
+    show('#second [data-src="deep"]', 705, 710);
+
+    show('#end .brand', 779, 795, 12);
+    show('#end h1', 787, 803, 14);
+    show('#store', 799, 818, 12);
+    tween('#landscape', 776, 888, { transform: ['scale(1.035)', 'scale(1)'] });
+    seek(0);
+    await Promise.all(tracks.map(t => t.animation.ready));
+    return tracks.map(t => [t.start, t.end]);
+  }
+</script>
+</body>
+</html>
