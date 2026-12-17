@@ -8,6 +8,14 @@
   <meta name="referrer" content="no-referrer">
   <title>LumaHush – Smart Dark Mode for Chrome</title>
   <link rel="alternate" hreflang="ja" href="ja/index.html">
+  <script>
+    // Show the Japanese page to Japanese browsers unless the visitor picked a language.
+    try {
+      const picked = localStorage.getItem('lumahush-lang');
+      const ja = picked ? picked === 'ja' : /^ja\b/i.test((navigator.languages || [navigator.language])[0] || '');
+      if (ja) location.replace('ja/index.html' + location.hash);
+    } catch {}
+  </script>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="site.js" defer></script>
