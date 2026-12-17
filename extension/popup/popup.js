@@ -81,7 +81,14 @@ async function refresh() {
   siteMode.disabled = !hostname;
   showRanges();
   const reason = LumaHushSettings.statusKey(page, settings, webPage);
-  status.textContent = message(reason);
+  // Keep quoted option names such as 『常に暗くする』 on one line.
+  status.replaceChildren(...message(reason).split(/(『[^』]*』)/).filter(Boolean).map(part => {
+    if (!part.startsWith('『')) return part;
+    const span = document.createElement('span');
+    span.className = 'nowrap';
+    span.textContent = part;
+    return span;
+  }));
   let hint = '';
   if (reason === 'statusUnavailable') hint = message('hintWeb');
   else if (reason === 'statusGlobalOff') {

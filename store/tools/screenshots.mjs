@@ -52,7 +52,7 @@ function connect(child) {
   });
   return (method, params = {}, sessionId) => new Promise((done, fail) => {
     const id = ++serial;
-    const timer = setTimeout(() => fail(new Error(method + ' timed out ' + params.expression?.slice(0,70))), 12000);
+    const timer = setTimeout(() => fail(new Error(method + ' timed out ' + params.expression?.slice(0,70))), 30000);
     pending.set(id, ({ result, error }) => {
       clearTimeout(timer);
       pending.delete(id);
@@ -134,7 +134,8 @@ async function render(lang) {
       const key = await sw.evaluate('chrome.commands.getAll().then(a=>a.find(c=>c.name==="toggle-site").shortcut)');
       if (!['Alt+Shift+L', 'Shift+Alt+L'].includes(key)) throw new Error('Unexpected shortcut: ' + key);
       // Brave reports the same binding in Shift+Alt order. Use the listing's spelling.
-      await ui.evaluate('document.querySelector("#shortcut-label").textContent = chrome.i18n.getMessage("shortcut","Alt+Shift+L")');
+      await ui.evaluate('document.querySelector("#site-key").textContent = "Alt+Shift+L";'
+        + 'const hint = document.querySelector("#hint"); hint.textContent = hint.textContent.replace("Shift+Alt+L", "Alt+Shift+L")');
       const height = await ui.evaluate('Math.ceil(document.querySelector("main").getBoundingClientRect().height)');
       await ui.call('Page.bringToFront');
       await ui.size(352, height);
