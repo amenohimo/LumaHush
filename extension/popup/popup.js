@@ -33,6 +33,20 @@ for (const element of document.querySelectorAll('[data-message]')) {
   element.textContent = message(element.dataset.message);
 }
 
+const shortcutEdit = document.querySelector('#shortcut-edit');
+chrome.commands.getAll().then(commands => {
+  const key = commands.find(command => command.name === 'toggle-site')?.shortcut;
+  document.querySelector('#shortcut-label').textContent = key
+    ? message('shortcut', key) : message('shortcutUnset');
+  shortcutEdit.textContent = message(key ? 'shortcutChange' : 'shortcutSet');
+  shortcutEdit.parentElement.hidden = false;
+}).catch(() => { error.hidden = false; });
+
+shortcutEdit.addEventListener('click', () => {
+  chrome.tabs.create({ url: 'chrome://extensions/shortcuts' })
+    .catch(() => { error.hidden = false; });
+});
+
 function showRange(input, text) {
   document.getElementById(`${input.id}-value`).textContent = text;
   input.setAttribute('aria-valuetext', text);

@@ -8,7 +8,7 @@ LumaHush is a Chrome extension that darkens bright web pages for late-night brow
 - Photos, videos and canvases keep their colors (line art and text images are darkened with the page).
 - No white flash while pages load.
 - Settings sync across your computers with Chrome sync.
-- Per-site mode: Auto / Always dark / Off. Toggle with `Alt+Shift+D`.
+- Per-site mode: Auto / Always dark / Off. Toggle with `Alt+Shift+L`.
 - No data collection, no network requests, no third-party libraries.
 
 Works with Chrome, Brave, Edge and other Chromium-based browsers (Chrome 120+).

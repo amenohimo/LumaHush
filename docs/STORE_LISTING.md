@@ -26,7 +26,7 @@ Pages are darkened from the very first moment of loading, and LumaHush remembers
 Your preferences are saved with Chrome sync, so LumaHush behaves the same on every computer you sign in to.
 
 • Per-site control
-Set any site to Auto, Always dark, or Off. Toggle the current site with Alt+Shift+D.
+Set any site to Auto, Always dark, or Off. Toggle the current site with Alt+Shift+L.
 
 • Private and light
 No data collection, no analytics, no network requests. Everything runs locally in your browser. No third-party libraries.
@@ -78,7 +78,7 @@ LumaHush displays bright web pages with a dark color scheme to reduce glare, whi
 設定は Chrome の同期で保存されるため、同じアカウントでログインした別のパソコンでも同じように使えます。
 
 • サイトごとに選べます
-サイトごとに「自動」「常に暗く」「使わない」を選べます。Alt+Shift+D で今のサイトを切り替えられます。
+サイトごとに「自動」「常に暗く」「使わない」を選べます。Alt+Shift+L で今のサイトを切り替えられます。
 
 • 軽くて、データを送りません
 データの収集・解析・外部への通信は一切ありません。すべてブラウザの中だけで動きます。外部のライブラリも使っていません。

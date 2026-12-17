@@ -21,7 +21,7 @@
   },
   "commands": {
     "toggle-site": {
-      "suggested_key": { "default": "Alt+Shift+D" },
+      "suggested_key": { "default": "Alt+Shift+L" },
       "description": "__MSG_toggleSite__"
     }
   },
