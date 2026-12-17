@@ -374,7 +374,7 @@
     brightnessStyle.replaceSync(`html[data-lumahush-state="active"] {
       --lumahush-image-brightness: ${settings.imageBrightness / 100};
     }`);
-    if (!settings.enabled || settings.mode === 'off') setState('disabled');
+    if (ready || !settings.enabled || settings.mode === 'off') updateSafely();
     else scheduleUpdate();
   }
 
