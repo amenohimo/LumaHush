@@ -31,3 +31,10 @@ if ('popover' in links) {
   });
   setNavigation();
 }
+
+// Remember the language the visitor picked, so the top page stops redirecting.
+for (const link of document.querySelectorAll('a[hreflang]')) {
+  link.addEventListener('click', () => {
+    try { localStorage.setItem('lumahush-lang', link.hreflang); } catch {}
+  });
+}
