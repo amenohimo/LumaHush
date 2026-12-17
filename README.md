@@ -25,6 +25,7 @@ No build step and no dependencies.
 2. Run the unit tests: `node --test tests/`
 3. Manual test pages are in `tests/pages/` (serve them over `http://`, e.g. any local static server).
 4. Build the store package: `node scripts/package.mjs` → `dist/lumahush-<version>.zip`
+5. Run `node store/tools/screenshots.mjs` on Windows with Brave installed to regenerate all eight English and Japanese images in `store/screenshots/`.
 
 ## Repository layout
 
