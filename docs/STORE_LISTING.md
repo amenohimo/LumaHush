@@ -46,6 +46,12 @@ LumaHush displays bright web pages with a dark color scheme to reduce glare, whi
 
 **Data usage disclosure:** Does not collect or use any user data.
 
+**Privacy policy URL:** https://amenohimo.github.io/LumaHush/privacy.html
+
+**Homepage URL:** https://amenohimo.github.io/LumaHush/
+
+**Support URL:** https://github.com/amenohimo/LumaHush/issues
+
 ## 日本語
 
 **名前:** LumaHush – 自然なダークモード
