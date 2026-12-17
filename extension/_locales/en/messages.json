@@ -22,6 +22,7 @@
   "statusUnavailable": { "message": "Extensions can’t run on internal browser pages." },
   "statusError": { "message": "Could not save or load settings." },
   "localFiles": { "message": "Local files" },
+  "badgeOff": { "message": "OFF" },
   "badgeActive": { "message": "ON" },
   "toggleEnabled": { "message": "Turn LumaHush on or off everywhere" },
   "statusAlways": { "message": "This site is set to “Always darken”." },

@@ -9,7 +9,7 @@
       }).observe(document, { childList: true });
       return;
     }
-    if (root.localName === 'html') initialize(root);
+    if (root.localName === 'html' && document.contentType !== 'application/pdf') initialize(root);
   } catch {
     document.documentElement?.setAttribute('data-lumahush-state', 'disabled');
   }

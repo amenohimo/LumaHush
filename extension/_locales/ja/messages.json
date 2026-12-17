@@ -22,6 +22,7 @@
   "statusUnavailable": { "message": "ブラウザの内部ページでは、拡張機能は動きません。" },
   "statusError": { "message": "設定を保存または読み込みできませんでした。" },
   "localFiles": { "message": "ローカルファイル" },
+  "badgeOff": { "message": "OFF" },
   "badgeActive": { "message": "ON" },
   "toggleEnabled": { "message": "LumaHush 全体の ON/OFF を切り替える" },
   "statusAlways": { "message": "このサイトは『常に暗くする』に設定されています。" },

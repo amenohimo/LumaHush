@@ -12,7 +12,8 @@ chrome.runtime.onMessage.addListener((message, sender) => {
   if (message.type !== 'lumahush-state' || sender.frameId !== 0 || !sender.tab) return;
   const tabId = sender.tab.id;
   const off = message.state === 'disabled' && message.off;
-  const text = off ? 'OFF' : message.state === 'active' ? chrome.i18n.getMessage('badgeActive') : '';
+  const text = off ? chrome.i18n.getMessage('badgeOff')
+    : message.state === 'active' ? chrome.i18n.getMessage('badgeActive') : '';
   chrome.action.setBadgeBackgroundColor({ tabId, color: off ? '#697480' : '#24634f' }).catch(() => {});
   chrome.action.setBadgeText({ tabId, text }).catch(() => {});
 });
