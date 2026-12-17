@@ -237,12 +237,29 @@
     return result;
   }
 
+  // A header can be near the end of the DOM. Give short bands at the top
+  // an earlier idle slice, without starting a second whole-document walk.
+  function prioritizeHeader() {
+    for (const x of [0.25, 0.75]) {
+      for (const node of document.elementsFromPoint(innerWidth * x, 12)) {
+        if (node === body || node === root) break;
+        if (node.offsetWidth < innerWidth / 2 || node.offsetHeight > innerHeight / 3) continue;
+        const color = readColor(getComputedStyle(node).backgroundColor);
+        if (LumaHushDetect.surface(color, node.offsetWidth, node.offsetHeight, innerWidth, false)) {
+          dirty.add(node);
+          break;
+        }
+      }
+    }
+  }
+
   // Recheck the enclosing band when a fixed descendant appears or disappears.
   function queueBackgrounds(element) {
     if (state !== 'active' || !element?.isConnected) return;
     if (element === document.body) {
       walker = undefined;
       dirty.clear();
+      prioritizeHeader();
     }
     if (dirty.has(body)) return;
     element = enclosingBand(element) ?? element;
@@ -252,14 +269,15 @@
 
   function inspectSurface(element) {
     const parent = surfaces.at(-1);
-    const style = getComputedStyle(element);
-    if (parent && style.position === 'fixed') {
+    if (parent && getComputedStyle(element).position === 'fixed') {
       band.fixed = true;
     }
     if (element === body || element.matches(nativeMedia)) return;
     const width = element.offsetWidth;
     const height = element.offsetHeight;
-    const background = width >= 48 && height >= 48 && /\burl\(/i.test(style.backgroundImage);
+    const large = element.clientWidth >= 48 && element.clientHeight >= 48;
+    const style = getComputedStyle(element);
+    const background = large && /\burl\(/i.test(style.backgroundImage);
     element.toggleAttribute(backgroundMark, background);
     candidates.delete(element);
     // Read the site's own filter, even on a previously compensated element.

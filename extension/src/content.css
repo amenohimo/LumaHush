@@ -38,6 +38,7 @@ html[data-lumahush-state="active"] [data-lumahush-surface="dark"] {
   --lumahush-media: brightness(var(--lumahush-image-brightness, 0.9));
   --lumahush-frame: none;
   --lumahush-art: none;
+  --lumahush-background-image: none;
 }
 
 html[data-lumahush-state="active"] [data-lumahush-surface="light"] {
@@ -45,6 +46,7 @@ html[data-lumahush-state="active"] [data-lumahush-surface="light"] {
   --lumahush-media: initial;
   --lumahush-frame: initial;
   --lumahush-art: initial;
+  --lumahush-background-image: initial;
 }
 
 /* The img inside a picture carries the selected image. */
@@ -67,7 +69,7 @@ html[data-lumahush-state="active"] [data-lumahush-background]
 }
 
 html[data-lumahush-state="active"] [data-lumahush-background] svg image:not([data-lumahush-line-art]) {
-  filter: var(--lumahush-media, url("#lumahush-media-color-matrix")) !important;
+  filter: var(--lumahush-background-image, url("#lumahush-media-color-matrix")) !important;
 }
 
 /* Fullscreen elements are promoted out of the root's filtered subtree. */
