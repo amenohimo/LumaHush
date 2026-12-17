@@ -68,6 +68,7 @@
     clearTimeout(startupTimeout);
     state = next;
     if (next === 'active') {
+      rescan = true;
       media.refreshTree(document.body);
     } else {
       media.pause();
@@ -92,6 +93,24 @@
     return Array.from(context.getImageData(0, 0, 1, 1).data, value => value / 255);
   }
 
+  const points = [[0.5, 0.5], [0.3, 0.35], [0.7, 0.35], [0.3, 0.65], [0.7, 0.65]];
+  let sampled = new WeakSet();
+  let rescan = true;
+
+  function requestRescan() {
+    rescan = true;
+    scheduleUpdate();
+  }
+
+  function checkSample(element) {
+    if (!ready || frame || updateDelay || settings?.mode !== 'auto' || !settings.enabled) return;
+    if (sampled.has(element)) return scheduleUpdate();
+    if (!element.isConnected) return;
+    const rect = element.getBoundingClientRect();
+    if (points.some(([x, y]) => rect.left <= x * innerWidth && rect.right >= x * innerWidth
+        && rect.top <= y * innerHeight && rect.bottom >= y * innerHeight)) scheduleUpdate();
+  }
+
   function inspectTheme() {
     const style = getComputedStyle(root);
     root.toggleAttribute('data-lumahush-short-page', root.getBoundingClientRect().height < innerHeight);
@@ -109,14 +128,23 @@
     }
     if (darkCanvas && !rootColor?.[3]) rootColor = [0.07, 0.07, 0.07, 1];
 
-    const points = [[0.5, 0.5], [0.3, 0.35], [0.7, 0.35], [0.3, 0.65], [0.7, 0.65]];
+    sampled = new WeakSet();
     const samples = points.map(([x, y]) => {
+      let behindMedia = false;
       for (const element of document.elementsFromPoint(innerWidth * x, innerHeight * y)) {
         if (element === root || element === document.body) break;
+        for (let node = element; node && !sampled.has(node); node = node.parentElement) {
+          sampled.add(node);
+        }
+        behindMedia ||= element.matches(nativeMedia);
         const item = getComputedStyle(element);
         if (item.opacity !== '1') continue;
         const color = readColor(item.backgroundColor);
-        if (color?.[3] === 1) return color;
+        if (color?.[3] !== 1) continue;
+        if (behindMedia && LumaHushDetect.smallBackdrop(
+          element.getBoundingClientRect(), innerWidth, innerHeight
+        )) continue;
+        return color;
       }
       return null;
     });
@@ -151,7 +179,8 @@
       if (hadCanvasOverride) canvasStyle.disabled = false;
     }
     setState(settings.mode === 'always' || !detectedDark ? 'active' : 'native');
-    queueBackgrounds(body);
+    if (rescan) queueBackgrounds(body);
+    rescan = false;
   }
 
   function canInspectEarly() {
@@ -240,7 +269,7 @@
   new MutationObserver(records => {
     if (document.body !== body) {
       body = document.body;
-      scheduleUpdate();
+      requestRescan();
     }
     for (const record of records) {
       if (record.type === 'attributes') {
@@ -249,8 +278,9 @@
         }
         if (record.attributeName !== 'class' && record.attributeName !== 'style') continue;
         if (record.target === root || record.target === body) {
-          scheduleUpdate();
+          requestRescan();
         } else {
+          checkSample(record.target);
           queueBackgrounds(record.target);
         }
       } else {
@@ -261,8 +291,12 @@
           });
         }
         if (!ready && detectedDark === undefined && body?.contains(record.target)) scheduleUpdate();
+        for (const node of record.removedNodes) {
+          if (sampled.has(node)) scheduleUpdate();
+        }
         for (const node of record.addedNodes) {
           if (node === filterSvg || node.nodeType !== Node.ELEMENT_NODE) continue;
+          checkSample(node);
           queueBackgrounds(node);
           if (state === 'active') media.refreshTree(node);
         }
@@ -281,9 +315,10 @@
     else revealPage();
   }, { once: true });
   document.addEventListener('load', event => {
+    if (event.target instanceof HTMLImageElement) checkSample(event.target);
     if (state === 'active') media.refresh(event.target);
     if (event.target instanceof HTMLLinkElement && event.target.relList.contains('stylesheet')) {
-      scheduleUpdate();
+      requestRescan();
     }
   }, true);
   document.addEventListener('error', event => {
@@ -293,8 +328,8 @@
     }
   }, true);
   window.addEventListener('pageshow', scheduleUpdate);
-  window.addEventListener('resize', scheduleUpdate);
-  scheme.addEventListener('change', scheduleUpdate);
+  window.addEventListener('resize', requestRescan);
+  scheme.addEventListener('change', requestRescan);
   new ResizeObserver(() => {
     if (state === 'active' && !root.hasAttribute('data-lumahush-short-page')
         && root.getBoundingClientRect().height < innerHeight) scheduleUpdate();

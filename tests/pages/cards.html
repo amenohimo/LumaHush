@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Small product cards</title>
+<style>
+  body { background:#24262a; color:white; font:18px sans-serif }
+  figure { position:absolute; transform:translate(-50%,-50%); margin:0; background:white }
+  canvas { display:block; width:20vw; height:20vh }
+</style>
+<h1>Small product cards</h1>
+<figure style="left:30%;top:65%"><canvas></canvas></figure>
+<figure style="left:70%;top:65%"><canvas></canvas></figure>
+<figure style="left:50%;top:50%"><canvas></canvas></figure>
+<script>
+  for (const canvas of document.querySelectorAll('canvas')) {
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#47617c';
+    ctx.fillRect(0, 0, 300, 150);
+    ctx.fillStyle = '#faf0cd';
+    ctx.fillRect(100, 25, 100, 100);
+  }
+</script>

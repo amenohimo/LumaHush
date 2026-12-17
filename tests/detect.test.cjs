@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { parseColor, luminance, isDark } = require('../extension/src/detect.js');
+const { parseColor, luminance, isDark, smallBackdrop } = require('../extension/src/detect.js');
 
 test('computed sRGB colors, alpha and hex', () => {
   assert.deepEqual(parseColor('rgb(255, 0, 0)'), [1, 0, 0, 1]);
@@ -43,4 +43,12 @@ test('dark color scheme changes the decision only near the threshold', () => {
   assert.equal(isDark({ body }), false);
   assert.equal(isDark({ body, darkHint: true }), true);
   assert.equal(isDark({ body: white, darkHint: true }), false);
+});
+
+test('only the visible portion counts toward the 12% media backdrop threshold', () => {
+  const box = { left: 0, top: 0, right: 40, bottom: 30 };
+  assert.equal(smallBackdrop(box, 100, 100), false);
+  assert.equal(smallBackdrop({ ...box, right: 39 }, 100, 100), true);
+  assert.equal(smallBackdrop({ ...box, left: -30, right: 10 }, 100, 100), true);
+  assert.equal(smallBackdrop({ ...box, top: 80, bottom: 110 }, 100, 100), true);
 });
