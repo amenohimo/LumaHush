@@ -33,7 +33,9 @@ No data collection, no analytics, no network requests. Everything runs locally i
 
 Works with Chrome, Brave, Edge, and other Chromium-based browsers.
 
-**Category:** Accessibility（第一候補）/ Productivity
+**Category:** Accessibility（日本語の画面では「ユーザー補助機能」）
+
+**Store icon:** `store/icon-128.png`（96×96 の絵に 16px の透明な余白。拡張機能の `extension/icons/128.png` は余白が無いので使わない）
 
 **Single purpose description (for review):**
 LumaHush displays bright web pages with a dark color scheme to reduce glare, while leaving pages that are already dark and media such as images and videos unchanged.
