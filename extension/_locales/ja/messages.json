@@ -17,6 +17,7 @@
   "statusNative": { "message": "このページは元から暗いため、そのまま表示しています。" },
   "statusDisabled": { "message": "このページでは LumaHush は無効です。" },
   "statusPending": { "message": "このページのテーマを確認しています。" },
+  "statusReload": { "message": "ページを再読み込みしてから、もう一度お試しください。" },
   "statusUnavailable": { "message": "このページでは LumaHush を利用できません。" },
   "statusError": { "message": "設定を保存または読み込みできませんでした。" },
   "localFiles": { "message": "ローカルファイル" },
