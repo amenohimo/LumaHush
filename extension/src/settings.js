@@ -15,9 +15,22 @@ const LumaHushSettings = (() => {
     };
   }
 
+  function statusKey(page, settings, webPage) {
+    if (!page) return webPage ? 'statusReload' : 'statusUnavailable';
+    if (!settings.enabled) return 'statusGlobalOff';
+    if (settings.mode === 'off') return 'statusSiteOff';
+    if (page.state === 'active') return settings.mode === 'always' ? 'statusAlways' : 'statusActive';
+    if (page.state === 'native') return 'statusNative';
+    return page.state === 'disabled' ? 'statusError' : 'statusPending';
+  }
+
   return {
+    statusKey,
+    nextMode: mode => mode === 'off' ? 'auto' : 'off',
     siteKey,
     sanitize,
     keys: hostname => [...Object.keys(defaults), siteKey(hostname)],
   };
 })();
+
+if (typeof module !== 'undefined') module.exports = LumaHushSettings;

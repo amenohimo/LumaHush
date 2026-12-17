@@ -13,6 +13,7 @@
         <h1 id="site"></h1>
       </div>
       <p id="status" role="status" data-message="statusPending"></p>
+      <p id="hint"></p>
     </header>
 
     <div class="settings">
@@ -45,7 +46,10 @@
         <input id="image-brightness" type="range" min="70" max="100" step="1" disabled>
       </div>
       <div class="shortcut" hidden>
-        <p id="shortcut-label"></p>
+        <div id="shortcut-label">
+          <p><span data-message="shortcutSite"></span><span id="site-key"></span></p>
+          <p><span data-message="shortcutGlobal"></span><span id="global-key"></span></p>
+        </div>
         <button type="button" id="shortcut-edit" aria-describedby="shortcut-label"></button>
       </div>
       <p id="error" role="alert" data-message="statusError" hidden></p>

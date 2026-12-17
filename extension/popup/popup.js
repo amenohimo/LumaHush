@@ -6,13 +6,10 @@ const siteMode = document.querySelector('#site-mode');
 const enabled = document.querySelector('#enabled');
 const darkness = document.querySelector('#darkness');
 const imageBrightness = document.querySelector('#image-brightness');
-const statusKeys = {
-  active: 'statusActive',
-  native: 'statusNative',
-  disabled: 'statusDisabled',
-};
 let tabId;
-let unavailableKey = 'statusUnavailable';
+let webPage = false;
+let siteKey;
+let globalKey;
 
 function isWebPage(url) {
   if (!url) return false;
@@ -34,11 +31,12 @@ for (const element of document.querySelectorAll('[data-message]')) {
 }
 
 const shortcutEdit = document.querySelector('#shortcut-edit');
-chrome.commands.getAll().then(commands => {
-  const key = commands.find(command => command.name === 'toggle-site')?.shortcut;
-  document.querySelector('#shortcut-label').textContent = key
-    ? message('shortcut', key) : message('shortcutUnset');
-  shortcutEdit.textContent = message(key ? 'shortcutChange' : 'shortcutSet');
+const shortcuts = chrome.commands.getAll().then(commands => {
+  siteKey = commands.find(command => command.name === 'toggle-site')?.shortcut;
+  globalKey = commands.find(command => command.name === 'toggle-enabled')?.shortcut;
+  document.querySelector('#site-key').textContent = siteKey || message('shortcutUnset');
+  document.querySelector('#global-key').textContent = globalKey || message('shortcutUnset');
+  shortcutEdit.textContent = message('shortcutChange');
   shortcutEdit.parentElement.hidden = false;
 }).catch(() => { error.hidden = false; });
 
@@ -63,8 +61,14 @@ async function pageStatus() {
     .catch(() => null);
 }
 
-async function refresh(page) {
+async function refresh() {
   const version = ++refreshVersion;
+  const [page] = await Promise.all([pageStatus(), shortcuts]);
+  if (version !== refreshVersion || pendingWrites) return;
+  if (page?.hostname && hostname !== page.hostname) {
+    hostname = page.hostname;
+    site.textContent = hostname === 'file' ? message('localFiles') : hostname;
+  }
   const keys = LumaHushSettings.keys(hostname);
   const raw = await chrome.storage.sync.get(keys);
   if (version !== refreshVersion || pendingWrites) return;
@@ -76,11 +80,16 @@ async function refresh(page) {
   enabled.disabled = darkness.disabled = imageBrightness.disabled = false;
   siteMode.disabled = !hostname;
   showRanges();
-  showStatus(page === undefined ? await pageStatus() : page);
-}
-
-function showStatus(page) {
-  status.textContent = message(page ? statusKeys[page.state] ?? 'statusPending' : unavailableKey);
+  const reason = LumaHushSettings.statusKey(page, settings, webPage);
+  status.textContent = message(reason);
+  let hint = '';
+  if (reason === 'statusUnavailable') hint = message('hintWeb');
+  else if (reason === 'statusGlobalOff') {
+    hint = globalKey ? message('hintGlobalKey', globalKey) : message('hintGlobal');
+  } else if (page && hostname) {
+    hint = siteKey ? message('hintSiteKey', siteKey) : message('hintSite');
+  }
+  document.querySelector('#hint').textContent = hint;
 }
 
 function save(key, value) {
@@ -112,21 +121,17 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 chrome.runtime.onMessage.addListener((payload, sender) => {
   if (payload.type === 'lumahush-state' && sender.tab?.id === tabId && sender.frameId === 0) {
-    showStatus(payload);
+    refresh().catch(() => { error.hidden = false; });
   }
 });
 
 (async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   tabId = tab?.id;
-  let page = await pageStatus();
-  if (!page && tab?.status === 'loading') {
+  webPage = isWebPage(tab?.pendingUrl || tab?.url);
+  site.textContent = (tab?.url ? new URL(tab.url).hostname : '') || message('extensionName');
+  if (tab?.status === 'loading' && !await pageStatus()) {
     await new Promise(resolve => setTimeout(resolve, 350));
-    page = await pageStatus();
   }
-  if (isWebPage(tab?.pendingUrl || tab?.url)) unavailableKey = 'statusReload';
-  hostname = page?.hostname ?? '';
-  site.textContent = hostname === 'file' ? message('localFiles') : hostname
-    || (tab?.url ? new URL(tab.url).hostname : '') || message('extensionName');
-  await refresh(page);
+  await refresh();
 })().catch(() => { error.hidden = false; });

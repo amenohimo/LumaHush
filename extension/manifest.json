@@ -23,6 +23,9 @@
     "toggle-site": {
       "suggested_key": { "default": "Alt+Shift+L" },
       "description": "__MSG_toggleSite__"
+    },
+    "toggle-enabled": {
+      "description": "__MSG_toggleEnabled__"
     }
   },
   "content_scripts": [{
