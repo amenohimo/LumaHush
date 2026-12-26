@@ -237,19 +237,38 @@
     return result;
   }
 
-  // A header can be near the end of the DOM. Give short bands at the top
-  // an earlier idle slice, without starting a second whole-document walk.
+  // Sample several rows, then check only short visible bands. Never
+  // commit a partial subtree: a fixed descendant could still be ahead.
   function prioritizeHeader() {
-    for (const x of [0.25, 0.75]) {
-      for (const node of document.elementsFromPoint(innerWidth * x, 12)) {
-        if (node === body || node === root) break;
-        if (node.offsetWidth < innerWidth / 2 || node.offsetHeight > innerHeight / 3) continue;
-        const color = readColor(getComputedStyle(node).backgroundColor);
-        if (LumaHushDetect.surface(color, node.offsetWidth, node.offsetHeight, innerWidth, false)) {
-          dirty.add(node);
-          break;
+    const roots = new Set();
+    for (const y of [12, 48, 84, 120, innerHeight / 2, innerHeight - 12]) {
+      for (const x of [0.25, 0.75]) {
+        for (const node of document.elementsFromPoint(innerWidth * x, y)) {
+          if (node === body || node === root) break;
+          if (node.offsetWidth < innerWidth / 2 || node.offsetHeight > innerHeight / 3) continue;
+          const color = readColor(getComputedStyle(node).backgroundColor);
+          if (LumaHushDetect.surface(color, node.offsetWidth, node.offsetHeight, innerWidth, false)) {
+            roots.add(node);
+          }
         }
       }
+    }
+    let budget = 1000;
+    for (const start of roots) {
+      if ([...roots].some(other => other !== start && other.contains(start))) continue;
+      const priority = document.createTreeWalker(start, NodeFilter.SHOW_ELEMENT);
+      let next;
+      do {
+        if (budget === 0) {
+          surfaces.length = 0;
+          band = undefined;
+          return;
+        }
+        budget--;
+        inspectSurface(priority.currentNode);
+        next = priority.nextNode();
+        finishSurfaces(next);
+      } while (next);
     }
   }
 
@@ -259,6 +278,8 @@
     if (element === document.body) {
       walker = undefined;
       dirty.clear();
+      surfaces.length = 0;
+      band = undefined;
       prioritizeHeader();
     }
     if (dirty.has(body)) return;
@@ -268,43 +289,44 @@
   }
 
   function inspectSurface(element) {
-    const parent = surfaces.at(-1);
-    if (parent && getComputedStyle(element).position === 'fixed') {
-      band.fixed = true;
-    }
+    const parent = surfaces.at(-1) ?? -1;
+    const style = getComputedStyle(element);
+    if (parent >= 0 && style.position === 'fixed') band[parent].fixed = true;
     if (element === body || element.matches(nativeMedia)) return;
     const width = element.offsetWidth;
     const height = element.offsetHeight;
     const large = element.clientWidth >= 48 && element.clientHeight >= 48;
-    const style = getComputedStyle(element);
     const background = large && /\burl\(/i.test(style.backgroundImage);
     element.toggleAttribute(backgroundMark, background);
-    candidates.delete(element);
-    // Read the site's own filter, even on a previously compensated element.
-    element.removeAttribute(surfaceMark);
-    if (!parent && (width < innerWidth / 2 || height < 24)) return;
-    if (!width || !height || band?.fixed || background || style.opacity !== '1'
-        || style.backgroundImage !== 'none' || style.filter !== 'none'
-        || element.closest('[data-lumahush-background]')) return;
-    const kind = LumaHushDetect.surface(readColor(style.backgroundColor),
-      width, height, innerWidth, parent?.kind === 'dark');
-    if (!kind) return;
-    if (!parent) {
-      candidates.add(element);
-      band = { fixed: false, changes: [] };
+    const old = element.getAttribute(surfaceMark);
+    const ownFilter = old === 'dark' ? 'url("#lumahush-frame-color-matrix")'
+      : old === 'light' ? 'url("#lumahush-page-color-matrix")' : null;
+    let kind = null;
+    if (width && height && (parent >= 0 || (width >= innerWidth / 2 && height >= 24))
+        && style.opacity === '1' && style.backgroundImage === 'none'
+        && (style.filter === 'none' || style.filter === ownFilter)
+        && !element.closest('[data-lumahush-background]')) {
+      const color = readColor(style.backgroundColor);
+      kind = LumaHushDetect.surface(color, width, height, innerWidth, false)
+        ?? (parent >= 0 ? LumaHushDetect.surface(color, width, height, innerWidth, true) : null);
     }
-    const entry = { element, kind };
-    surfaces.push(entry);
-    band.changes.push(entry);
+    if (!kind && !old && !candidates.has(element)) return;
+    if (kind === 'dark') candidates.add(element);
+    band ??= [];
+    surfaces.push(band.length);
+    band.push({ element, parent, kind, fixed: false });
   }
 
-  // Commit nested changes only after every descendant has been checked.
   function finishSurfaces(next) {
-    while (surfaces.length && !surfaces.at(-1).element.contains(next)) surfaces.pop();
+    while (surfaces.length && !band[surfaces.at(-1)].element.contains(next)) surfaces.pop();
     if (surfaces.length || !band) return;
-    if (!band.fixed) {
-      for (const { element, kind } of band.changes) element.setAttribute(surfaceMark, kind);
-    }
+    const marks = LumaHushDetect.resolveSurfaces(band);
+    band.forEach(({ element, kind }, i) => {
+      if (kind !== 'dark') candidates.delete(element);
+      if (element.getAttribute(surfaceMark) === marks[i]) return;
+      if (marks[i]) element.setAttribute(surfaceMark, marks[i]);
+      else element.removeAttribute(surfaceMark);
+    });
     band = undefined;
   }
 

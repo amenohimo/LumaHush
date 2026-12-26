@@ -12,6 +12,9 @@
   .photo { width:90px; height:50px; background:url(assets/swatches.png) center/cover }
   canvas { width:60px; height:38px }
   iframe { width:100px; height:50px; border:0 }
+  #outer { margin:0 -50px; background:#131921; color:white }
+  #outer > div { line-height:48px; padding-left:50px; background:#131921 }
+  #outer > div + div { background:#232f3e }
 </style>
 <header>
   <img class="logo" alt="LOGO" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 44'%3E%3Ctext x='2' y='33' fill='white' font-size='30'%3ELOGO%3C/text%3E%3C/svg%3E">
@@ -23,6 +26,11 @@
 </header>
 <section>Fixed descendant <div><span id="pin">Fixed</span></div></section>
 <section class="filtered">Existing filter</section>
+<div id="outer">
+  <span hidden style="position:fixed">Cart</span>
+  <div>First row</div>
+  <div>Second row</div>
+</div>
 <script>
   for (const canvas of document.querySelectorAll('canvas')) {
     const ctx = canvas.getContext('2d');
