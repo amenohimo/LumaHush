@@ -64,7 +64,24 @@ const LumaHushDetect = (() => {
     return width >= viewport / 2 && height >= 24 && luminance(color) <= 0.08 ? 'dark' : null;
   }
 
-  return { parseColor, luminance, isDark, smallBackdrop, surface };
+  // Entries are in document order. A fixed descendant blocks only its
+  // ancestors. A skipped surface passes the enclosing color through.
+  function resolveSurfaces(entries) {
+    const blocked = entries.map(entry => entry.fixed);
+    for (let i = entries.length - 1; i >= 0; i--) {
+      const { parent } = entries[i];
+      if (blocked[i] && parent >= 0) blocked[parent] = true;
+    }
+    const dark = [];
+    return entries.map(({ parent, kind }, i) => {
+      const inside = dark[parent] ?? false;
+      const mark = !blocked[i] && kind === (inside ? 'light' : 'dark') ? kind : null;
+      dark[i] = mark ? mark === 'dark' : inside;
+      return mark;
+    });
+  }
+
+  return { parseColor, luminance, isDark, smallBackdrop, surface, resolveSurfaces };
 })();
 
 if (typeof module !== 'undefined') module.exports = LumaHushDetect;

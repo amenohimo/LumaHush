@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { parseColor, luminance, isDark, smallBackdrop, surface } = require('../extension/src/detect.js');
+const { parseColor, luminance, isDark, smallBackdrop, surface, resolveSurfaces } = require('../extension/src/detect.js');
 
 test('computed sRGB colors, alpha and hex', () => {
   assert.deepEqual(parseColor('rgb(255, 0, 0)'), [1, 0, 0, 1]);
@@ -65,4 +65,34 @@ test('opaque dark bands and nested white controls require different sizes', () =
   assert.equal(band('#fafafa', 80, 20, true), 'light');
   assert.equal(band('#333', 800, 50, true), null);
   assert.equal(band('#fffa', 80, 20, true), null);
+});
+
+test('fixed descendants leave independent dark rows eligible', () => {
+  assert.deepEqual(resolveSurfaces([
+    { parent: -1, kind: 'dark', fixed: true },
+    { parent: 0, kind: 'light' },
+    { parent: 0, kind: 'dark' },
+    { parent: 0, kind: 'dark' },
+    { parent: 3, kind: 'light' },
+  ]), [null, null, 'dark', 'dark', 'light']);
+});
+
+test('fixed blocks ancestors but not sibling subtrees', () => {
+  assert.deepEqual(resolveSurfaces([
+    { parent: -1, kind: 'dark' },
+    { parent: 0, kind: 'dark' },
+    { parent: 1, kind: 'light', fixed: true },
+    { parent: 1, kind: 'dark' },
+    { parent: 0, kind: 'dark' },
+  ]), [null, null, null, 'dark', 'dark']);
+});
+
+test('ordinary bands alternate compensation only on color changes', () => {
+  assert.deepEqual(resolveSurfaces([
+    { parent: -1, kind: 'dark' },
+    { parent: 0, kind: 'dark' },
+    { parent: 1, kind: 'light' },
+    { parent: 2, kind: 'light' },
+    { parent: 3, kind: 'dark' },
+  ]), ['dark', null, 'light', null, 'dark']);
 });
