@@ -72,6 +72,7 @@
       media.refreshTree(document.body);
     } else {
       media.pause();
+      pendingInk.disconnect();
       surfaces.length = 0;
       band = undefined;
       if (idle) cancelIdleCallback(idle);
@@ -288,6 +289,143 @@
     if (!idle) idle = requestIdleCallback(scanBackgrounds, { timeout: 250 });
   }
 
+  const dimensions = new Map();
+
+  function intrinsicSize(url, element) {
+    if (!dimensions.has(url)) {
+      const image = new Image();
+      const pending = new Set();
+      dimensions.set(url, pending);
+      image.onload = image.onerror = () => {
+        dimensions.set(url, [image.naturalWidth, image.naturalHeight]);
+        for (const target of pending) queueBackgrounds(target);
+      };
+      image.src = url;
+    }
+    const value = dimensions.get(url);
+    if (value instanceof Set) {
+      value.add(element);
+      return null;
+    }
+    return value;
+  }
+
+  function isPhoto(element, style) {
+    const width = element.clientWidth, height = element.clientHeight;
+    if (width < 48 || height < 48 || height > innerHeight * 1.5) return false;
+    const match = /url\("([^"]+)"\)/i.exec(style.backgroundImage);
+    if (!match) return false;
+    const layer = (style.backgroundImage.slice(0, match.index).match(/\b[\w-]*gradient\(/g) || []).length;
+    const at = value => {
+      const list = value.split(', ');
+      return list[layer % list.length];
+    };
+    const size = at(style.backgroundSize), repeat = at(style.backgroundRepeat);
+    const position = at(style.backgroundPosition);
+    const text = [];
+    const nodes = document.createTreeWalker(element, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+    const rect = element.getBoundingClientRect();
+    const range = new Range();
+    // A complex wrapper may contain independent cards. Never walk the
+    // whole subtree synchronously or restore all of its descendants.
+    for (let n = 0; nodes.nextNode(); n++) {
+      if (n >= 48) return false;
+      const node = nodes.currentNode;
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        if (getComputedStyle(node).position === 'fixed') return false;
+        continue;
+      }
+      if (!node.data.trim()) continue;
+      range.selectNodeContents(node);
+      const r = range.getBoundingClientRect();
+      if (r.width && r.height) text.push([r.left - rect.left + r.width / 2, r.top - rect.top + r.height / 2]);
+    }
+    const geometry = { width, height, viewportHeight: innerHeight, size, position, repeat, text };
+    if (LumaHushDetect.photoBackground(geometry)) return true;
+    if (size !== 'contain' && size !== 'cover' && !size.includes('auto') && size.includes(' ')) return false;
+    geometry.intrinsic = intrinsicSize(match[1], element);
+    return LumaHushDetect.photoBackground(geometry);
+  }
+
+  const textMark = 'data-lumahush-text';
+  let pageMatrix;
+  const pendingInk = new IntersectionObserver(entries => {
+    for (const { target, intersectionRatio } of entries) {
+      if (intersectionRatio <= 0.5) continue;
+      pendingInk.unobserve(target);
+      queueBackgrounds(target);
+    }
+  }, { threshold: 0.51 });
+
+  function directText(node) {
+    return node && node.childNodes.length <= 12 && Array.from(node.childNodes).some(
+      n => n.nodeType === Node.TEXT_NODE && n.data.trim());
+  }
+
+  function correction(element, style, width, height) {
+    if (!width || !height || height > 160 || width > 1000 || element.childElementCount > 1
+        || style.opacity !== '1' || style.backgroundImage !== 'none'
+        || (style.filter !== 'none' && !element.hasAttribute(textMark))) return null;
+    const child = element.firstElementChild;
+    const transparent = style.backgroundColor === 'rgba(0, 0, 0, 0)';
+    if (transparent && (!directText(element) || !element.matches('a, span, p, div, h1, h2, h3'))) return null;
+    if (!transparent && (width > 600 || height > 96)) return null;
+    if (!transparent && (style.backgroundColor === 'rgb(255, 255, 255)'
+        || style.backgroundColor === 'rgb(0, 0, 0)')) return null;
+    if (child) {
+      // Allow a short inline glyph after the text, never a photo or a
+      // positioning context for a fixed descendant.
+      const nodes = document.createTreeWalker(element, NodeFilter.SHOW_ELEMENT);
+      for (let i = 0; nodes.nextNode(); i++) {
+        const node = nodes.currentNode;
+        if (i >= 12 || (transparent ? node.matches(nativeMedia) : !node.matches('span, strong, b, em, link, script, svg, svg *'))
+            || node.matches('image, foreignObject') || getComputedStyle(node).position === 'fixed') return null;
+      }
+    }
+    const label = directText(element) ? element : child;
+    if (label !== element && !directText(label)) return null;
+    const ink = parseColor(getComputedStyle(label).color);
+    if (!ink) return null;
+    let paper = parseColor(style.backgroundColor);
+    if (!transparent) return LumaHushDetect.textCorrection(ink, paper, pageMatrix, false);
+    let parent = element.parentElement;
+    for (let i = 0; i < 10 && parent; i++, parent = parent.parentElement) {
+      const s = getComputedStyle(parent);
+      if (s.backgroundImage !== 'none' || s.opacity !== '1') return null;
+      paper = parseColor(s.backgroundColor);
+      if (paper?.[3] !== 0) break;
+    }
+    const fix = !child && element.matches('a, span')
+      ? LumaHushDetect.textCorrection(ink, paper, pageMatrix, true) : null;
+    const banner = parent && parent !== body && parent !== root && paper?.[3] === 1 &&
+      parent.offsetWidth >= 300 && parent.offsetHeight >= 160 && parent.offsetHeight <= innerHeight * 1.5;
+    if (fix || banner) {
+      // A sibling image may paint over the apparent solid backdrop.
+      const r = element.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      if (x < 0 || x >= innerWidth || y < 0 || y >= innerHeight) {
+        pendingInk.observe(element);
+        return null;
+      }
+      const stack = document.elementsFromPoint(x, y);
+      const media = stack.find(e => e.matches(nativeMedia));
+      if (media) {
+        if (!banner || !parent.contains(media) || !media.matches('img, video') ||
+            stack.indexOf(element) < 0 || stack.indexOf(element) > stack.indexOf(media)) return null;
+        for (const layer of stack.slice(stack.indexOf(element) + 1, stack.indexOf(media))) {
+          // Chromium can return the common container twice, on either
+          // side of its child image. Its own fill is behind that child.
+          if (layer === parent && stack.lastIndexOf(parent) > stack.indexOf(media) &&
+              ['::before', '::after'].every(p => getComputedStyle(parent, p).content === 'none')) continue;
+          const s = getComputedStyle(layer);
+          if (s.backgroundImage !== 'none' || s.backgroundColor !== 'rgba(0, 0, 0, 0)') return null;
+        }
+        return LumaHushDetect.overlayText(ink, paper, r, media.getBoundingClientRect()) ? 'overlay' : null;
+      }
+    }
+    return fix;
+  }
+
   function inspectSurface(element) {
     const parent = surfaces.at(-1) ?? -1;
     const style = getComputedStyle(element);
@@ -295,9 +433,13 @@
     if (element === body || element.matches(nativeMedia)) return;
     const width = element.offsetWidth;
     const height = element.offsetHeight;
-    const large = element.clientWidth >= 48 && element.clientHeight >= 48;
-    const background = large && /\burl\(/i.test(style.backgroundImage);
+    const background = style.backgroundImage !== 'none' && isPhoto(element, style);
     element.toggleAttribute(backgroundMark, background);
+    const fix = correction(element, style, width, height);
+    if (fix !== element.getAttribute(textMark)) {
+      if (fix) element.setAttribute(textMark, fix);
+      else element.removeAttribute(textMark);
+    }
     const old = element.getAttribute(surfaceMark);
     const ownFilter = old === 'dark' ? 'url("#lumahush-frame-color-matrix")'
       : old === 'light' ? 'url("#lumahush-page-color-matrix")' : null;
@@ -391,7 +533,10 @@
     const request = ++requestedSettings;
     const values = await chrome.storage.sync.get(storageKeys);
     if (request !== requestedSettings) return;
+    const previous = settings?.darkness;
     settings = LumaHushSettings.sanitize(values, hostname);
+    if (settings.darkness !== previous) rescan = true;
+    pageMatrix = LumaHushFilters.colorMatrices(settings.darkness, 1).page;
     updateFilters(settings.darkness, settings.imageBrightness / 100);
     brightnessStyle.replaceSync(`html[data-lumahush-state="active"] {
       --lumahush-image-brightness: ${settings.imageBrightness / 100};
@@ -425,6 +570,10 @@
           });
         }
         if (!ready && detectedDark === undefined && body?.contains(record.target)) scheduleUpdate();
+        if (state === 'active' && record.target !== body && record.target !== root
+            && (record.target.hasAttribute(textMark) || record.target.hasAttribute(backgroundMark))) {
+          queueBackgrounds(record.target);
+        }
         if (state === 'active' && record.removedNodes.length) {
           queueBackgrounds(enclosingBand(record.target));
         }

@@ -11,6 +11,8 @@ const LumaHushMedia = (() => {
     const pixels = rgba.length / 4;
     let transparent = 0;
     let darkNeutral = 0;
+    let darkInk = 0;
+    let first;
     for (let i = 0; i < rgba.length; i += 4) {
       if (rgba[i + 3] < 32) {
         transparent++;
@@ -19,9 +21,16 @@ const LumaHushMedia = (() => {
       const high = Math.max(rgba[i], rgba[i + 1], rgba[i + 2]);
       const low = Math.min(rgba[i], rgba[i + 1], rgba[i + 2]);
       if (high <= 170 && high - low <= 18) darkNeutral++;
+      if (high <= 120) {
+        first ??= i;
+        if (Math.abs(rgba[i] - rgba[first]) <= 18 &&
+            Math.abs(rgba[i+1] - rgba[first+1]) <= 18 &&
+            Math.abs(rgba[i+2] - rgba[first+2]) <= 18) darkInk++;
+      }
     }
     const visible = pixels - transparent;
-    return visible > 0 && transparent >= pixels * 0.25 && darkNeutral >= visible * 0.92;
+    return visible > 0 && ((transparent >= pixels * 0.25 && darkNeutral >= visible * 0.92)
+      || (transparent >= pixels * 0.55 && darkInk >= visible * 0.95));
   }
 
   function sampleRaster(image) {
