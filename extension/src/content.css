@@ -38,6 +38,7 @@ html[data-lumahush-state="active"] [data-lumahush-surface="dark"] {
   --lumahush-media: brightness(var(--lumahush-image-brightness, 0.9));
   --lumahush-frame: none;
   --lumahush-art: none;
+  --lumahush-text: none;
   --lumahush-background-image: none;
 }
 
@@ -46,7 +47,22 @@ html[data-lumahush-state="active"] [data-lumahush-surface="light"] {
   --lumahush-media: initial;
   --lumahush-frame: initial;
   --lumahush-art: initial;
+  --lumahush-text: initial;
   --lumahush-background-image: initial;
+}
+
+/* Before the page transform, reduce saturation on compact colored labels
+   or darken just the ink of a transparent text run on a light surface. */
+html[data-lumahush-state="active"] [data-lumahush-text="label"]:not([data-lumahush-background] *) {
+  filter: var(--lumahush-text, saturate(0.2)) !important;
+}
+
+html[data-lumahush-state="active"] [data-lumahush-text="ink"]:not([data-lumahush-background] *) {
+  filter: var(--lumahush-text, brightness(0.6)) !important;
+}
+
+html[data-lumahush-state="active"] [data-lumahush-text="overlay"]:not([data-lumahush-background] *) {
+  filter: var(--lumahush-text, url("#lumahush-frame-color-matrix")) !important;
 }
 
 /* The img inside a picture carries the selected image. */
@@ -78,7 +94,7 @@ html[data-lumahush-state="active"]:not(:fullscreen) :fullscreen {
 }
 
 html[data-lumahush-state="active"]:not(:fullscreen) :fullscreen
-  :is(img, video, canvas, embed, object, iframe, svg, svg image, [data-lumahush-surface], [data-lumahush-background]) {
+  :is(img, video, canvas, embed, object, iframe, svg, svg image, [data-lumahush-surface], [data-lumahush-background], [data-lumahush-text]) {
   filter: none !important;
 }
 
